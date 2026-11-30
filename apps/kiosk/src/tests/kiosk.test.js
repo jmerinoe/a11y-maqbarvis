@@ -334,6 +334,64 @@ describe('admin mode', () => {
     expect('result' in payload).toBe(false);
   });
 
+  it('offers an experience filter defaulting to Todas', async () => {
+    await openAdmin([rec()]);
+    const select = document.getElementById('filter-exp');
+    expect(select).not.toBeNull();
+    expect([...select.options].map((o) => o.value)).toEqual([
+      '', 'screen-reader', 'chromatic', 'comprehension',
+    ]);
+    expect(select.value).toBe('');
+  });
+
+  it('filters the records table by experience and updates the count', async () => {
+    const { api } = await import('../api.js');
+    const results = [
+      rec(),
+      rec({ partitionKey: 'screen-reader', rowKey: 'rk2', experienceId: 'screen-reader', routeMinutes: undefined }),
+      rec({ partitionKey: 'screen-reader', rowKey: 'rk3', user: 'Belén', experienceId: 'screen-reader', routeMinutes: undefined }),
+    ];
+    await openAdmin(results);
+    // Every renderAdmin re-fetches — keep serving the same list after the
+    // one-time openAdmin mock is consumed.
+    api.adminResults.mockResolvedValue({ status: 200, data: { results } });
+    const select = document.getElementById('filter-exp');
+    select.value = 'chromatic';
+    select.dispatchEvent(new Event('change'));
+    await vi.waitFor(() => {
+      expect(document.querySelectorAll('.admin-table tbody tr')).toHaveLength(1);
+    });
+    const rows = [...document.querySelectorAll('.admin-table tbody tr')];
+    expect(rows[0].textContent).toContain('chromatic');
+    const heading = [...document.querySelectorAll('h2')].find((h) => h.textContent.includes('Registros'));
+    expect(heading.textContent).toContain('Registros (1)');
+  });
+
+  it('keeps the filter active after a record action re-renders', async () => {
+    const { api } = await import('../api.js');
+    const results = [
+      rec(),
+      rec({ partitionKey: 'screen-reader', rowKey: 'rk2', experienceId: 'screen-reader', routeMinutes: undefined }),
+    ];
+    await openAdmin(results);
+    api.adminResults.mockResolvedValue({ status: 200, data: { results } });
+    const select = document.getElementById('filter-exp');
+    select.value = 'chromatic';
+    select.dispatchEvent(new Event('change'));
+    await vi.waitFor(() => {
+      expect(document.querySelectorAll('.admin-table tbody tr')).toHaveLength(1);
+    });
+
+    // Delete → renderAdmin again; the filter must still be applied.
+    api.adminResults.mockResolvedValueOnce({ status: 200, data: { results: [rec({ partitionKey: 'screen-reader', rowKey: 'rk2', experienceId: 'screen-reader', routeMinutes: undefined })] } });
+    window.confirm = vi.fn(() => true); // jsdom lacks confirm()
+    document.querySelector('.admin-del').click();
+    await vi.waitFor(() => {
+      expect(document.querySelectorAll('.admin-table tbody tr')[0].textContent).toContain('Sin registros');
+    });
+    expect(document.getElementById('filter-exp').value).toBe('chromatic');
+  });
+
   it('enables the cycles input only in ranking+video mode', async () => {
     await openAdmin([]);
     const cycles = document.getElementById('video-cycles');

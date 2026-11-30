@@ -33,6 +33,10 @@ const ROUTE_EXPERIENCE = 'chromatic';
 // these three. Extend here if a new experience ships.
 const EXPERIENCE_IDS = ['screen-reader', 'chromatic', 'comprehension'];
 
+// Active records-table filter — '' means all experiences. Module-level so it
+// survives the wholesale re-renders after each admin action.
+let recordsFilter = '';
+
 function renderPinGate(app, error = '') {
   app.innerHTML = `
     <div class="kiosk admin">
@@ -72,12 +76,13 @@ async function renderAdmin(app, notice = '') {
   }
   const results = data.results || [];
   const experienceIds = [...new Set(results.map((r) => r.experienceId))];
+  const shown = recordsFilter ? results.filter((r) => r.experienceId === recordsFilter) : results;
 
   // The route-duration column only appears when at least one record has
   // the data (chromatic results); others stay a plain time listing.
-  const showRoute = results.some((r) => r.routeMinutes != null);
+  const showRoute = shown.some((r) => r.routeMinutes != null);
   const videoCfg = getVideoConfig();
-  const rows = results
+  const rows = shown
     .map(
       (r) => `<tr data-pk="${esc(r.partitionKey)}" data-rk="${esc(r.rowKey)}">
         <td>${esc(r.user)}${r.result === 'abandoned' ? ' <span class="admin-dnf">DNF</span>' : ''}${r.result === 'desisted' ? ' <span class="admin-des">DES</span>' : ''}</td>
@@ -128,7 +133,14 @@ async function renderAdmin(app, notice = '') {
         </section>
 
         <section>
-          <h2>Registros (${results.length}) <button id="admin-refresh" class="admin-refresh" type="button">Actualizar</button></h2>
+          <h2>Registros (${shown.length})
+            <label class="sr-only" for="filter-exp">Filtrar por experiencia</label>
+            <select id="filter-exp">
+              <option value="">Todas</option>
+              ${EXPERIENCE_IDS.map((id) => `<option value="${esc(id)}"${id === recordsFilter ? ' selected' : ''}>${esc(id)}</option>`).join('')}
+            </select>
+            <button id="admin-refresh" class="admin-refresh" type="button">Actualizar</button>
+          </h2>
           <table class="admin-table">
             <thead><tr><th scope="col">Participante</th><th scope="col">Experiencia</th>${showRoute ? '<th scope="col">Ruta</th>' : ''}<th scope="col">Tiempo</th><th scope="col">Fin</th><th scope="col">Acciones</th></tr></thead>
             <tbody>${rows || `<tr><td colspan="${showRoute ? 6 : 5}">Sin registros</td></tr>`}</tbody>
@@ -182,6 +194,11 @@ function bindAdmin(app, results) {
   const showRoute = results.some((r) => r.routeMinutes != null);
 
   document.getElementById('admin-refresh').addEventListener('click', () => renderAdmin(app));
+
+  document.getElementById('filter-exp').addEventListener('change', (e) => {
+    recordsFilter = e.target.value;
+    renderAdmin(app);
+  });
 
   document.getElementById('admin-logout').addEventListener('click', () => {
     clearAdminPin();
