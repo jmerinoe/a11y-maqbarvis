@@ -38,6 +38,41 @@ const EXPERIENCE_IDS = ['screen-reader', 'chromatic', 'comprehension'];
 let recordsFilter = '';
 let resultFilter = '';
 
+// Sortable records columns: `type` picks the comparator, `dir` is the
+// direction applied on the first click (newest first for Fin).
+const SORT_COLUMNS = {
+  user: { type: 'str', dir: 'asc' },
+  experienceId: { type: 'str', dir: 'asc' },
+  routeMinutes: { type: 'num', dir: 'asc' },
+  elapsedMs: { type: 'num', dir: 'asc' },
+  endedAt: { type: 'date', dir: 'desc' },
+};
+
+// Module-level like the filters: the sort survives every re-render.
+let recordsSort = { key: 'endedAt', dir: 'desc' };
+
+// Missing values (no routeMinutes, empty endedAt) always sort last.
+function sortRecords(list, { key, dir }) {
+  const col = SORT_COLUMNS[key];
+  if (!col) return list;
+  const sign = dir === 'desc' ? -1 : 1;
+  const val = (r) => {
+    const v = r[key];
+    if (v == null || v === '') return null;
+    return col.type === 'date' ? Date.parse(v) : v;
+  };
+  return [...list].sort((a, b) => {
+    const va = val(a);
+    const vb = val(b);
+    const na = va == null || Number.isNaN(va);
+    const nb = vb == null || Number.isNaN(vb);
+    if (na || nb) return na === nb ? 0 : na ? 1 : -1;
+    const cmp =
+      col.type === 'str' ? String(va).localeCompare(String(vb)) : va - vb;
+    return cmp * sign;
+  });
+}
+
 function renderPinGate(app, error = '') {
   app.innerHTML = `
     <div class="kiosk admin">
@@ -77,9 +112,23 @@ async function renderAdmin(app, notice = '') {
   }
   const results = data.results || [];
   const experienceIds = [...new Set(results.map((r) => r.experienceId))];
-  const shown = results
-    .filter((r) => !recordsFilter || r.experienceId === recordsFilter)
-    .filter((r) => !resultFilter || (r.result ?? 'completed') === resultFilter);
+  const shown = sortRecords(
+    results
+      .filter((r) => !recordsFilter || r.experienceId === recordsFilter)
+      .filter((r) => !resultFilter || (r.result ?? 'completed') === resultFilter),
+    recordsSort
+  );
+
+  // Sortable column header: button + direction arrow; the active column
+  // carries aria-sort so assistive tech announces the order.
+  const sortTh = (key, label) => {
+    const active = recordsSort.key === key;
+    const arrow = active ? (recordsSort.dir === 'desc' ? '▼' : '▲') : '↕';
+    const sort = active
+      ? ` aria-sort="${recordsSort.dir === 'desc' ? 'descending' : 'ascending'}"`
+      : '';
+    return `<th scope="col"${sort}><button class="admin-sort${active ? ' active' : ''}" type="button" data-key="${key}">${label} <span class="sort-arrow" aria-hidden="true">${arrow}</span></button></th>`;
+  };
 
   // The route-duration column only appears when at least one record has
   // the data (chromatic results); others stay a plain time listing.
@@ -155,7 +204,7 @@ async function renderAdmin(app, notice = '') {
             <button id="admin-refresh" class="admin-refresh" type="button">Actualizar</button>
           </div>
           <table class="admin-table">
-            <thead><tr><th scope="col">Participante</th><th scope="col">Experiencia</th>${showRoute ? '<th scope="col">Ruta</th>' : ''}<th scope="col">Tiempo</th><th scope="col">Fin</th><th scope="col">Acciones</th></tr></thead>
+            <thead><tr>${sortTh('user', 'Participante')}${sortTh('experienceId', 'Experiencia')}${showRoute ? sortTh('routeMinutes', 'Ruta') : ''}${sortTh('elapsedMs', 'Tiempo')}${sortTh('endedAt', 'Fin')}<th scope="col">Acciones</th></tr></thead>
             <tbody>${rows || `<tr><td colspan="${showRoute ? 6 : 5}">Sin registros</td></tr>`}</tbody>
           </table>
         </section>
@@ -216,6 +265,19 @@ function bindAdmin(app, results) {
     resultFilter = e.target.value;
     renderAdmin(app);
   });
+
+  // Header sort controls: same column toggles direction, a new column uses
+  // its default direction.
+  app.querySelectorAll('.admin-sort').forEach((btn) =>
+    btn.addEventListener('click', () => {
+      const key = btn.dataset.key;
+      recordsSort =
+        recordsSort.key === key
+          ? { key, dir: recordsSort.dir === 'asc' ? 'desc' : 'asc' }
+          : { key, dir: SORT_COLUMNS[key].dir };
+      renderAdmin(app);
+    })
+  );
 
   document.getElementById('admin-logout').addEventListener('click', () => {
     clearAdminPin();

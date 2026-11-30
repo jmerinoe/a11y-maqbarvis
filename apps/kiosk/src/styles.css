@@ -667,6 +667,19 @@ body[data-theme='glass']::before { /* fine grid backdrop */
   border-bottom: 1px solid #1c2a52;
 }
 .admin-table th { color: #93a5c7; text-transform: uppercase; font-size: 0.75rem; letter-spacing: 0.1em; }
+.admin-sort {
+  background: none;
+  border: none;
+  padding: 0;
+  font: inherit;
+  text-transform: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+.admin-sort:hover { color: #e8f4ff; }
+.sort-arrow { margin-left: 0.3rem; color: #41538f; }
+.admin-sort.active .sort-arrow { color: #22e6ff; }
 .admin-dnf, .admin-des {
   margin-left: 0.4rem;
   padding: 0.1rem 0.35rem;

@@ -440,6 +440,107 @@ describe('admin mode', () => {
     await setFilter('filter-result', '', 4);
   });
 
+  it('sorts by end date descending by default', async () => {
+    await openAdmin([
+      rec({ rowKey: 'rk1', endedAt: '2026-01-01T08:00:00Z' }),
+      rec({ rowKey: 'rk2', endedAt: '2026-01-01T12:00:00Z' }),
+      rec({ rowKey: 'rk3', endedAt: '2026-01-01T10:00:00Z' }),
+    ]);
+    const order = [...document.querySelectorAll('.admin-table tbody tr')].map(
+      (tr) => tr.dataset.rk
+    );
+    expect(order).toEqual(['rk2', 'rk3', 'rk1']);
+    const active = document.querySelector('th[aria-sort]');
+    expect(active.getAttribute('aria-sort')).toBe('descending');
+    expect(active.textContent).toContain('Fin');
+  });
+
+  it('sorts by the clicked column and toggles direction on repeat click', async () => {
+    const { api } = await import('../api.js');
+    const results = [
+      rec({ rowKey: 'rk1', elapsedMs: 300000 }),
+      rec({ rowKey: 'rk2', elapsedMs: 60000 }),
+      rec({ rowKey: 'rk3', elapsedMs: 150000 }),
+    ];
+    await openAdmin(results);
+    api.adminResults.mockResolvedValue({ status: 200, data: { results } });
+
+    const tiempoBtn = () =>
+      [...document.querySelectorAll('.admin-sort')].find(
+        (b) => b.dataset.key === 'elapsedMs'
+      );
+    const order = () =>
+      [...document.querySelectorAll('.admin-table tbody tr')].map(
+        (tr) => tr.dataset.rk
+      );
+
+    tiempoBtn().click(); // Tiempo asc
+    await vi.waitFor(() => expect(order()).toEqual(['rk2', 'rk3', 'rk1']));
+    tiempoBtn().click(); // same column toggles → desc
+    await vi.waitFor(() => expect(order()).toEqual(['rk1', 'rk3', 'rk2']));
+  });
+
+  it('sorts alphabetically by Participante and marks the column aria-sort', async () => {
+    const { api } = await import('../api.js');
+    const results = [
+      rec({ rowKey: 'rk1', user: 'Cid' }),
+      rec({ rowKey: 'rk2', user: 'Ana' }),
+      rec({ rowKey: 'rk3', user: 'Belén' }),
+    ];
+    await openAdmin(results);
+    api.adminResults.mockResolvedValue({ status: 200, data: { results } });
+
+    [...document.querySelectorAll('.admin-sort')]
+      .find((b) => b.dataset.key === 'user')
+      .click();
+    await vi.waitFor(() => {
+      const order = [...document.querySelectorAll('.admin-table tbody tr')].map(
+        (tr) => tr.dataset.rk
+      );
+      expect(order).toEqual(['rk2', 'rk3', 'rk1']);
+    });
+    const active = document.querySelector('th[aria-sort="ascending"]');
+    expect(active.textContent).toContain('Participante');
+  });
+
+  it('keeps rows missing the sorted value last in either direction', async () => {
+    const { api } = await import('../api.js');
+    const results = [
+      rec({ rowKey: 'rk1', routeMinutes: 50 }),
+      rec({ rowKey: 'rk2', routeMinutes: undefined }),
+      rec({ rowKey: 'rk3', routeMinutes: 30 }),
+    ];
+    await openAdmin(results);
+    api.adminResults.mockResolvedValue({ status: 200, data: { results } });
+
+    const rutaBtn = () =>
+      [...document.querySelectorAll('.admin-sort')].find(
+        (b) => b.dataset.key === 'routeMinutes'
+      );
+    const order = () =>
+      [...document.querySelectorAll('.admin-table tbody tr')].map(
+        (tr) => tr.dataset.rk
+      );
+
+    rutaBtn().click(); // asc — null route last
+    await vi.waitFor(() => expect(order()).toEqual(['rk3', 'rk1', 'rk2']));
+    rutaBtn().click(); // desc — still last
+    await vi.waitFor(() => expect(order()).toEqual(['rk1', 'rk3', 'rk2']));
+
+    // Restore the default sort (endedAt desc) for later tests — module state
+    // persists across the file like the filters.
+    const finBtn = () =>
+      [...document.querySelectorAll('.admin-sort')].find(
+        (b) => b.dataset.key === 'endedAt'
+      );
+    finBtn().click(); // switch to Fin → default desc
+    await vi.waitFor(() =>
+      expect(
+        document.querySelector('th[aria-sort]')?.getAttribute('aria-sort')
+      ).toBe('descending')
+    );
+  });
+
   it('enables the cycles input only in ranking+video mode', async () => {
     await openAdmin([]);
     const cycles = document.getElementById('video-cycles');
