@@ -20,6 +20,8 @@ vi.mock('../api.js', async (importOriginal) => {
     api: {
       experiences: vi.fn(async () => ({ status: 200, data: { experiences: ['screen-reader'] } })),
       ranking: vi.fn(async () => ({ status: 200, data: { ranking: [] } })),
+      config: vi.fn(async () => ({ status: 200, data: { blindOverlay: true } })),
+      adminSetConfig: vi.fn(async () => ({ status: 200, data: { ok: true } })),
       adminResults: vi.fn(async () => ({
         status: 200,
         data: {

@@ -3,7 +3,7 @@
 
 import { app } from '@azure/functions';
 import { requireEventKey } from '../lib/auth.js';
-import { createUser, userExists, createResult, findResultByRun, updateResult, listResults, listExperienceIds, ensureTables } from '../lib/table.js';
+import { createUser, userExists, createResult, findResultByRun, updateResult, listResults, listExperienceIds, ensureTables, getSetting } from '../lib/table.js';
 
 function normalize(name) {
   return (name || '').trim().replace(/\s+/g, ' ').toLocaleLowerCase();
@@ -14,6 +14,19 @@ app.http('health', {
   route: 'health',
   authLevel: 'anonymous',
   handler: async () => ({ jsonBody: { status: 'ok' } }),
+});
+
+// Shared feature flags for the apps — unset values fall back to the event
+// defaults (blindOverlay on: BLIND BUY runs behind the black overlay).
+app.http('config', {
+  methods: ['GET'],
+  route: 'config',
+  authLevel: 'anonymous',
+  handler: async () => {
+    await ensureTables();
+    const blindOverlay = await getSetting('blindOverlay');
+    return { jsonBody: { blindOverlay: blindOverlay !== false } };
+  },
 });
 
 app.http('users', {

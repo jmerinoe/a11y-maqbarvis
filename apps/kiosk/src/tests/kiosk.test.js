@@ -20,6 +20,8 @@ vi.mock('../api.js', async (importOriginal) => {
           ],
         },
       })),
+      config: vi.fn(async () => ({ status: 200, data: { blindOverlay: true } })),
+      adminSetConfig: vi.fn(async () => ({ status: 200, data: { ok: true } })),
       adminResults: vi.fn(async () => ({ status: 200, data: { results: [] } })),
       adminAdd: vi.fn(async () => ({ status: 201, data: {} })),
       adminUpdate: vi.fn(async () => ({ status: 200, data: { ok: true } })),
@@ -539,6 +541,24 @@ describe('admin mode', () => {
         document.querySelector('th[aria-sort]')?.getAttribute('aria-sort')
       ).toBe('descending')
     );
+  });
+
+  it('shows the blind-mode toggle with the current state', async () => {
+    await openAdmin([]);
+    const toggle = document.getElementById('blind-toggle');
+    expect(toggle).not.toBeNull();
+    expect(toggle.getAttribute('aria-checked')).toBe('true');
+    expect(toggle.textContent).toContain('Activado');
+  });
+
+  it('posts the flipped flag when the blind-mode toggle is clicked', async () => {
+    const { api } = await import('../api.js');
+    await openAdmin([]);
+    api.adminResults.mockResolvedValue({ status: 200, data: { results: [] } });
+
+    document.getElementById('blind-toggle').click();
+    await vi.waitFor(() => expect(api.adminSetConfig).toHaveBeenCalled());
+    expect(api.adminSetConfig.mock.calls.at(-1)[0]).toEqual({ blindOverlay: false });
   });
 
   it('enables the cycles input only in ranking+video mode', async () => {

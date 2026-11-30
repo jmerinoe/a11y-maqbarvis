@@ -15,10 +15,22 @@ export const experiences = [
     },
     objective: {
       es: [
-        'El objetivo de esta experiencia es realizar una compra online utilizando únicamente la información que te proporcione el lector de pantalla. Para ello, llevarás un antifaz y unos cascos, de forma que no puedas ver la pantalla y puedas concentrarte en las indicaciones de voz.',
+        'El objetivo de esta experiencia es realizar una compra online utilizando únicamente la información que te proporcione el lector de pantalla. Te recomendamos que utilices NVDA, un lector de pantalla gratuito que puedes descargar <a href="https://nvda.es/descargas/descarga-de-nvda/" target="_blank" rel="noopener">aquí</a>.',
       ],
       en: [
-        'The goal of this experience is to make an online purchase using only the information provided by the screen reader. To do so, you will wear a blindfold and headphones, so you cannot see the screen and can focus on the voice cues.',
+        'The goal of this experience is to make an online purchase using only the information provided by the screen reader. We recommend NVDA, a free screen reader you can download <a href="https://nvda.es/descargas/descarga-de-nvda/" target="_blank" rel="noopener">here</a>.',
+      ],
+    },
+    // Shown instead of `objective` when the black overlay is on: explains the
+    // screen goes dark on Continuar.
+    objectiveBlind: {
+      es: [
+        'El objetivo de esta experiencia es realizar una compra online utilizando únicamente la información que te proporcione el lector de pantalla. Te recomendamos que utilices NVDA, un lector de pantalla gratuito que puedes descargar <a href="https://nvda.es/descargas/descarga-de-nvda/" target="_blank" rel="noopener">aquí</a>.',
+        'Al pulsar Continuar, la pantalla se mostrará completamente en negro. No te preocupes, no es ningún error: forma parte de la experiencia. A partir de ese momento, podrás seguir las indicaciones y navegar utilizando tu lector de pantalla.',
+      ],
+      en: [
+        'The goal of this experience is to make an online purchase using only the information provided by the screen reader. We recommend NVDA, a free screen reader you can download <a href="https://nvda.es/descargas/descarga-de-nvda/" target="_blank" rel="noopener">here</a>.',
+        'When you press Continue, the screen will go completely black. Don’t worry, it is not an error — it is part of the experience. From that moment on, you can follow the cues and navigate using your screen reader.',
       ],
     },
     missionIntro: {
@@ -27,18 +39,30 @@ export const experiences = [
     },
     missionOutro: {
       es: [
-        'Deberás localizar el producto, seleccionar la talla, añadirlo a la cesta y completar el pago. Sabrás que lo has conseguido cuando aparezca el mensaje de confirmación de compra.',
-        '¡No estarás solo/a! Durante toda la experiencia estaremos a tu lado para ayudarte. Si necesitas que te recordemos algún dato, como el número de tarjeta, solo tienes que pedirlo.',
+        'Deberás localizar el producto, seleccionar la talla, añadirlo a la cesta y completar el pago. Sabrás que lo has conseguido cuando escuches el mensaje de confirmación de compra.',
         'No se trata de hacerlo perfecto, sino de <strong>experimentar las dificultades que puede encontrar una persona que utiliza un lector de pantalla cuando una web no es accesible</strong>.',
         'Y, como nos gusta un poco la competición, <strong>quien consiga completar la experiencia en el menor tiempo se llevará un pequeño regalo</strong>. Así que disfruta, presta atención… ¡y que gane el más rápido!',
         '¡Ponte los cascos, ajusta el antifaz y que empiece el reto!',
       ],
       en: [
-        'You must find the product, select the size, add it to the basket and complete the payment. You will know you made it when the purchase confirmation message appears.',
-        'You will not be alone! We will be by your side throughout the experience to help you. If you need us to remind you of any detail, like the card number, just ask.',
+        'You must find the product, select the size, add it to the basket and complete the payment. You will know you made it when you hear the purchase confirmation message.',
         'This is not about doing it perfectly — it is about <strong>experiencing the difficulties a screen reader user faces when a website is not accessible</strong>.',
         'And since we enjoy a bit of competition, <strong>whoever completes the experience in the shortest time will get a small gift</strong>. So enjoy, pay attention… and may the fastest win!',
         'Put your headphones on, adjust your blindfold — let the challenge begin!',
+      ],
+    },
+    // Shown instead of `missionOutro` when the black overlay is on: no
+    // competition / blindfold lines — the run is already behind the overlay.
+    missionOutroBlind: {
+      es: [
+        'Deberás localizar el producto, seleccionar la talla, añadirlo a la cesta y completar el pago. Sabrás que lo has conseguido cuando escuches el mensaje de confirmación de compra.',
+        'No se trata de hacerlo perfecto, sino de <strong>experimentar las dificultades que puede encontrar una persona que utiliza un lector de pantalla cuando una web no es accesible</strong>.',
+        '¡Que empiece el reto!',
+      ],
+      en: [
+        'You must find the product, select the size, add it to the basket and complete the payment. You will know you made it when you hear the purchase confirmation message.',
+        'This is not about doing it perfectly — it is about <strong>experiencing the difficulties a screen reader user faces when a website is not accessible</strong>.',
+        'Let the challenge begin!',
       ],
     },
     homeRoute: '#/home',

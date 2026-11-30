@@ -9,6 +9,7 @@ import {
   deleteResult,
   resetResults,
   ensureTables,
+  setSetting,
 } from '../lib/table.js';
 
 app.http('adminResultsList', {
@@ -170,5 +171,24 @@ app.http('adminResultsReset', {
     const experienceId = request.query.get('experienceId');
     const deleted = await resetResults(experienceId || undefined);
     return { jsonBody: { ok: true, deleted } };
+  },
+});
+
+// Persist a feature flag (currently only blindOverlay — BLIND BUY mode).
+app.http('adminConfigSet', {
+  methods: ['POST'],
+  route: 'ops/config',
+  authLevel: 'anonymous',
+  handler: async (request) => {
+    const denied = requireAdminPin(request);
+    if (denied) return denied;
+
+    const body = await request.json().catch(() => ({}));
+    if (typeof body.blindOverlay !== 'boolean') {
+      return { status: 400, jsonBody: { ok: false, error: 'invalid config payload' } };
+    }
+    await ensureTables();
+    await setSetting('blindOverlay', body.blindOverlay);
+    return { jsonBody: { ok: true, blindOverlay: body.blindOverlay } };
   },
 });

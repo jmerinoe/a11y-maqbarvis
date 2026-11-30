@@ -690,6 +690,29 @@ body[data-theme='glass']::before { /* fine grid backdrop */
 }
 .admin-dnf { color: #f87171; border-color: #f87171; }
 .admin-des { color: #fbbf24; border-color: #fbbf24; }
+
+.admin-blind { margin-bottom: 1.5rem; }
+.admin-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.5rem 1rem;
+  border-radius: 999px;
+  border: 1px solid #1c2a52;
+  background: #05060f;
+  color: #e8f4ff;
+  font-size: 0.95rem;
+  cursor: pointer;
+}
+.admin-toggle::before {
+  content: '';
+  width: 0.8rem;
+  height: 0.8rem;
+  border-radius: 50%;
+  background: #4b5568;
+}
+.admin-toggle.on { border-color: #22e6ff; }
+.admin-toggle.on::before { background: #22e6ff; box-shadow: 0 0 6px #22e6ff; }
 .admin-actions { white-space: nowrap; }
 .admin-actions button, .admin-header button, .reset-exp, .theme-btn {
   background: rgba(20, 28, 54, 0.55);

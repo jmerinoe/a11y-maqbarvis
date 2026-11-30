@@ -12,6 +12,8 @@ const ADMIN_PIN = '1234';
 const users = [];   // { name, normalized, experienceId }
 const results = []; // entities: partitionKey=experienceId, rowKey=unique id
 let seq = 0;
+// Feature flags — mirrors the 'settings' table; BLIND BUY runs blind by default.
+let blindOverlay = true;
 
 const normalize = (s) => (s || '').trim().replace(/\s+/g, ' ').toLocaleLowerCase();
 
@@ -97,6 +99,22 @@ const mockApi = {
 
       // ---- public endpoints ----
       if (path === '/health') return send({ status: 'ok' });
+
+      if (path === '/config' && req.method === 'GET') {
+        return send({ blindOverlay });
+      }
+
+      if (path === '/ops/config' && req.method === 'POST') {
+        if (req.headers['x-admin-pin'] !== ADMIN_PIN) {
+          return send({ ok: false, error: 'forbidden' }, 403);
+        }
+        const body = await readBody(req);
+        if (typeof body.blindOverlay !== 'boolean') {
+          return send({ ok: false, error: 'invalid config payload' }, 400);
+        }
+        blindOverlay = body.blindOverlay;
+        return send({ ok: true, blindOverlay });
+      }
 
       if (path === '/users' && req.method === 'POST') {
         const body = await readBody(req);

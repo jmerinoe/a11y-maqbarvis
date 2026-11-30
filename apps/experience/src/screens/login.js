@@ -3,6 +3,7 @@
 
 import { t } from '../i18n/index.js';
 import { getSession, registerUserAsync, registerOpenRun, setSession } from '../session/session.js';
+import { apiGetConfig } from '../api/client.js';
 import { navigate } from '../router.js';
 import { panelShell } from '../components/panel-shell.js';
 
@@ -47,7 +48,16 @@ export function renderLogin(container) {
       return;
     }
 
-    setSession({ ...getSession(), user: result.name, registeredAt: Date.now() });
+    // BLIND BUY: resolve the black-overlay flag for this run — it only
+    // applies to the screen-reader experience and is fixed at registration
+    // (an admin flip lands on the next participant).
+    const cfg = await apiGetConfig();
+    setSession({
+      ...getSession(),
+      user: result.name,
+      registeredAt: Date.now(),
+      blindOverlay: session.experienceId === 'screen-reader' && cfg.blindOverlay,
+    });
     registerOpenRun(getSession());
     navigate('#/instructions');
   });

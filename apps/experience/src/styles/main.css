@@ -1324,6 +1324,15 @@ fieldset.variant-selector {
 /* Session HUD — timer + give-up stacked in one fixed column so the
    button can never overlap the counter. Deliberately external-looking:
    dark monospace badges, high z-index, not Faro styling */
+/* BLIND BUY black overlay — below the HUD (9999) and dialogs (10000) so the
+   timer, the give-up button and every modal stay visible and operable. */
+#blind-overlay {
+  position: fixed;
+  inset: 0;
+  background: #000;
+  z-index: 9000;
+}
+
 #experience-hud {
   position: fixed;
   top: 0.75rem;

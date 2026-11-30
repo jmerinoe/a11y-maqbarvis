@@ -129,9 +129,9 @@ describe('User experience timer flow', () => {
     expect(card.textContent).toContain('4000056655665556');
 
     // Simplified copy — key mission phrases present
-    expect(screen.textContent).toContain('antifaz y unos cascos');
-    expect(screen.textContent).toContain('mensaje de confirmación de compra');
-    expect(screen.textContent).toContain('estaremos a tu lado para ayudarte');
+    expect(screen.textContent).toContain('lector de pantalla');
+    expect(screen.textContent).toContain('escuches el mensaje de confirmación de compra');
+    expect(screen.textContent).toContain('que gane el más rápido');
     expect(screen.textContent).toContain('que empiece el reto');
   });
 

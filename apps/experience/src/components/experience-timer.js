@@ -3,14 +3,19 @@
 // #app.innerHTML, so an in-screen timer would be destroyed on navigation.
 
 import { t } from '../i18n/index.js';
-import { formatElapsed } from '../session/session.js';
+import { formatElapsed, getSession } from '../session/session.js';
 import { requestAbandon } from './abandon-dialog.js';
+import { mountBlindOverlay, unmountBlindOverlay } from './blind-overlay.js';
 import { navigate } from '../router.js';
 
 let intervalId = null;
 
 export function mountExperienceTimer(startedAt) {
   stopExperienceTimer();
+
+  // BLIND BUY: the run goes behind the black overlay — the HUD (timer +
+  // give-up) stays above it via z-index.
+  if (getSession()?.blindOverlay) mountBlindOverlay();
 
   // Timer + give-up live inside a shared fixed HUD — flex layout keeps
   // them stacked with a gap, no overlapping offsets.
@@ -68,4 +73,5 @@ export function stopExperienceTimer() {
   document.getElementById('experience-hud')?.remove();
   document.getElementById('experience-timer')?.remove();
   document.getElementById('give-up-btn')?.remove();
+  unmountBlindOverlay();
 }

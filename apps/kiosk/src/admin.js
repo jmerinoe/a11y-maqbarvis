@@ -110,6 +110,10 @@ async function renderAdmin(app, notice = '') {
     renderPinGate(app, 'Sesión expirada. Introduce el PIN de nuevo.');
     return;
   }
+  // Feature flags — the public config endpoint; default to the event mode
+  // (blind on) when it cannot be read.
+  const { data: cfg } = await api.config().catch(() => ({ data: {} }));
+  const blindOverlay = cfg.blindOverlay !== false;
   const results = data.results || [];
   const experienceIds = [...new Set(results.map((r) => r.experienceId))];
   const shown = sortRecords(
@@ -209,6 +213,14 @@ async function renderAdmin(app, notice = '') {
           </table>
         </section>
 
+        <section class="admin-blind">
+          <h2>Modo ciego (BLIND BUY)</h2>
+          <button id="blind-toggle" class="admin-toggle${blindOverlay ? ' on' : ''}" type="button" role="switch" aria-checked="${blindOverlay}">
+            <span class="admin-toggle-state">${blindOverlay ? 'Activado' : 'Desactivado'}</span>
+          </button>
+          <p class="admin-theme-note">Cuando está activado, la experiencia BLIND BUY muestra una pantalla completamente negra desde Continuar hasta el mensaje de enhorabuena. Se aplica a los nuevos participantes.</p>
+        </section>
+
         <section class="admin-theme">
           <h2>Tema de pantalla</h2>
           <div class="admin-form" role="group" aria-label="Tema de pantalla">
@@ -264,6 +276,17 @@ function bindAdmin(app, results) {
   document.getElementById('filter-result').addEventListener('change', (e) => {
     resultFilter = e.target.value;
     renderAdmin(app);
+  });
+
+  document.getElementById('blind-toggle').addEventListener('click', async (e) => {
+    const next = e.currentTarget.getAttribute('aria-checked') !== 'true';
+    const { status } = await api.adminSetConfig({ blindOverlay: next });
+    renderAdmin(
+      app,
+      status === 200
+        ? `Modo ciego ${next ? 'activado' : 'desactivado'}`
+        : 'Error al guardar el modo ciego'
+    );
   });
 
   // Header sort controls: same column toggles direction, a new column uses

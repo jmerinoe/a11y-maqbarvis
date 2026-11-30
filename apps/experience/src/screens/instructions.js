@@ -40,8 +40,12 @@ export function renderInstructions(container) {
   }
 
   const pick = (field) => field[language] || field.es;
-  const paragraphs = (field) =>
-    (pick(field) || []).map((p) => `<p>${p}</p>`).join('');
+  // Blind mode (black overlay on) swaps in the `*Blind` field variants — they
+  // describe the black screen and drop sighted-only lines.
+  const field = (name) =>
+    (session.blindOverlay && experience[`${name}Blind`]) || experience[name];
+  const paragraphs = (f) =>
+    (pick(f) || []).map((p) => `<p>${p}</p>`).join('');
   const missionRows = (experience.missionCard || [])
     .map(
       (row) => `
@@ -89,16 +93,16 @@ export function renderInstructions(container) {
 
           <section class="instructions-section" aria-labelledby="instructions-objective">
             <h2 id="instructions-objective">${t('instructions.objectiveTitle')}</h2>
-            ${paragraphs(experience.objective)}
+            ${paragraphs(field('objective'))}
           </section>
 
           <section class="instructions-section" aria-labelledby="instructions-mission">
             <h2 id="instructions-mission">${t('instructions.missionTitle')}</h2>
-            ${paragraphs(experience.missionIntro)}
+            ${paragraphs(field('missionIntro'))}
 
             <dl class="mission-card">${missionRows}</dl>
 
-            ${paragraphs(experience.missionOutro)}
+            ${paragraphs(field('missionOutro'))}
           </section>
 
           <button id="instructions-continue" class="btn-primary">${t('instructions.continue')}</button>

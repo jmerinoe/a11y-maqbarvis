@@ -91,6 +91,8 @@ async function request(method, path, { body, admin } = {}) {
 }
 
 export const api = {
+  config: () => request('GET', '/api/config'),
+  adminSetConfig: (body) => request('POST', '/api/ops/config', { body, admin: true }),
   ranking: (experienceId) =>
     request('GET', `/api/ranking${experienceId ? `?experienceId=${encodeURIComponent(experienceId)}` : ''}`),
   experiences: () => request('GET', '/api/experiences'),

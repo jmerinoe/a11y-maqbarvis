@@ -7,6 +7,7 @@ import { TableClient } from '@azure/data-tables';
 
 const RESULTS_TABLE = 'results';
 const USERS_TABLE = 'users';
+const SETTINGS_TABLE = 'settings';
 
 let clients = null;
 
@@ -20,6 +21,7 @@ export function getTableClients() {
     clients = {
       results: TableClient.fromConnectionString(conn, RESULTS_TABLE),
       users: TableClient.fromConnectionString(conn, USERS_TABLE),
+      settings: TableClient.fromConnectionString(conn, SETTINGS_TABLE),
     };
   }
   return clients;
@@ -31,11 +33,36 @@ export function _setClientsForTests(injected) {
 }
 
 export async function ensureTables() {
-  const { results, users } = getTableClients();
+  const { results, users, settings } = getTableClients();
   await Promise.all([
     results.createTable().catch(() => {}),
     users.createTable().catch(() => {}),
+    settings.createTable().catch(() => {}),
   ]);
+}
+
+// --- Settings ---
+
+const SETTINGS_PK = 'global';
+
+// Scalar flags shared across apps (e.g. blindOverlay for BLIND BUY).
+export async function getSetting(key) {
+  const { settings } = getTableClients();
+  try {
+    const e = await settings.getEntity(SETTINGS_PK, key);
+    return e.value;
+  } catch (err) {
+    if (err.statusCode === 404) return undefined;
+    throw err;
+  }
+}
+
+export async function setSetting(key, value) {
+  const { settings } = getTableClients();
+  await settings.upsertEntity(
+    { partitionKey: SETTINGS_PK, rowKey: key, value },
+    'Merge'
+  );
 }
 
 // --- Users ---

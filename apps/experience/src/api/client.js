@@ -36,6 +36,16 @@ export async function apiRegisterUser(name, experienceId) {
   return request('POST', '/api/users', { name, experienceId });
 }
 
+// Shared feature flags — fail closed to the event default (blind mode on).
+export async function apiGetConfig() {
+  try {
+    const { data } = await request('GET', '/api/config');
+    return { blindOverlay: data.blindOverlay !== false };
+  } catch {
+    return { blindOverlay: true };
+  }
+}
+
 export async function apiSubmitResult(record) {
   return request('POST', '/api/results', record);
 }
