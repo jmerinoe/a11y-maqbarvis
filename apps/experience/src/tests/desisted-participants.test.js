@@ -1,6 +1,7 @@
 // desisted-participants.test.js — open-run registry + DES recording:
-// every registered participant ends up in the records table, even when the
-// run never reached an outcome (tab closed, session dropped, superseded).
+// every registered participant lands in the records table at login (eager
+// DES row, 00:00), updated in place on close and converted to the real
+// outcome on completion.
 
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import {
@@ -67,7 +68,7 @@ describe('DES — desisted participants', () => {
     vi.useRealTimers();
   });
 
-  it('registration creates the open-run entry and sweeps stale runs as DES', () => {
+  it('registration writes the eager DES row at 00:00 and sweeps stale runs', () => {
     const stale = staleEntry();
     localStorage.setItem(OPEN_RUNS_KEY, JSON.stringify([stale]));
 
@@ -75,12 +76,19 @@ describe('DES — desisted participants', () => {
     registerOpenRun(session);
 
     const results = localResults();
-    expect(results).toHaveLength(1);
+    expect(results).toHaveLength(2);
+    // Stale run → inserted DES (no eager row existed for it).
     expect(results[0].result).toBe('desisted');
     expect(results[0].user).toBe('Ana');
     expect(results[0].startedAt).toBe(new Date(stale.startedAt).toISOString());
     expect(results[0].endedAt).toBe(new Date(stale.lastSeen).toISOString());
     expect(results[0].elapsedMs).toBe(stale.lastSeen - stale.startedAt);
+    // Live registration → eager DES at 00:00.
+    expect(results[1].result).toBe('desisted');
+    expect(results[1].user).toBe('Belén');
+    expect(results[1].elapsedMs).toBe(1);
+    expect(results[1].startedAt).toBe(new Date(session.registeredAt).toISOString());
+    expect(results[1].endedAt).toBe(results[1].startedAt);
 
     const runs = openRuns();
     expect(runs).toHaveLength(1);
@@ -121,7 +129,7 @@ describe('DES — desisted participants', () => {
     expect(entry.lastSeen).toBeGreaterThanOrEqual(entry.startedAt);
 
     recordDesisted(entry);
-    const rec = localResults()[0];
+    const rec = localResults().find((r) => r.user === 'Belén');
     expect(rec.result).toBe('desisted');
     expect(new Date(rec.endedAt).getTime()).toBeGreaterThanOrEqual(
       new Date(rec.startedAt).getTime()
@@ -140,9 +148,9 @@ describe('DES — desisted participants', () => {
     expect(rec.elapsedMs).toBe(1);
   });
 
-  it('a completed/abandoned submit removes the open run; a desisted one does not', async () => {
+  it('an outcome converts the eager DES row instead of duplicating it', async () => {
     const session = loginSession('Ana');
-    registerOpenRun(session);
+    registerOpenRun(session); // eager DES keyed by registeredAt
     markTimerStarted();
     const startedIso = new Date(getSession().startedAt).toISOString();
 
@@ -154,26 +162,38 @@ describe('DES — desisted participants', () => {
       elapsedMs: 1000,
       result: 'completed',
     });
-    expect(openRuns()).toHaveLength(0);
 
-    // Same entry shape again — a desisted submit leaves the registry alone
-    // (the sweeper/emit path already closed the entry).
-    localStorage.setItem(OPEN_RUNS_KEY, JSON.stringify([staleEntry({ user: 'Ana' })]));
+    // Still a single row — converted in place to the real outcome.
+    const results = localResults();
+    expect(results).toHaveLength(1);
+    expect(results[0].result).toBe('completed');
+    expect(results[0].startedAt).toBe(startedIso);
+    expect(results[0].elapsedMs).toBe(1000);
+    expect(openRuns()).toHaveLength(0);
+  });
+
+  it('a desisted submit leaves the registry alone and updates its own row', async () => {
+    const stale = staleEntry();
+    localStorage.setItem(OPEN_RUNS_KEY, JSON.stringify([stale]));
+
     await submitResult({
       user: 'Ana',
       experienceId: 'chromatic',
-      startedAt: startedIso,
-      endedAt: new Date().toISOString(),
-      elapsedMs: 1000,
+      startedAt: new Date(stale.startedAt).toISOString(),
+      endedAt: new Date(stale.lastSeen).toISOString(),
+      elapsedMs: stale.lastSeen - stale.startedAt,
       result: 'desisted',
+      supersedesStartedAt: new Date(stale.registeredAt).toISOString(),
     });
     expect(openRuns()).toHaveLength(1);
+    expect(localResults()[0].result).toBe('desisted');
   });
 
-  it('clearSession emits a DES record for an open session with no outcome', () => {
+  it('clearSession updates the eager DES row in place', () => {
     const session = loginSession('Ana');
     registerOpenRun(session);
     markTimerStarted();
+    const startedIso = new Date(getSession().startedAt).toISOString();
 
     clearSession();
 
@@ -181,6 +201,8 @@ describe('DES — desisted participants', () => {
     expect(results).toHaveLength(1);
     expect(results[0].result).toBe('desisted');
     expect(results[0].user).toBe('Ana');
+    // The row moved from registration key to the timer start, with real end.
+    expect(results[0].startedAt).toBe(startedIso);
     expect(results[0].elapsedMs).toBeGreaterThanOrEqual(0);
     expect(openRuns()).toHaveLength(0);
   });
@@ -191,20 +213,25 @@ describe('DES — desisted participants', () => {
 
     clearSession();
 
-    const rec = localResults()[0];
+    const results = localResults();
+    expect(results).toHaveLength(1);
+    const rec = results[0];
     expect(rec.result).toBe('desisted');
     expect(rec.startedAt).toBe(new Date(session.registeredAt).toISOString());
     expect(rec.elapsedMs).toBeGreaterThanOrEqual(120000);
   });
 
-  it('clearSession emits nothing when an outcome was already recorded', () => {
+  it('clearSession emits nothing extra when an outcome was already recorded', () => {
     const session = loginSession('Ana');
     registerOpenRun(session);
     markTimerStarted();
     setSession({ ...getSession(), completedAt: Date.now() });
 
     clearSession();
-    expect(localResults()).toHaveLength(0);
+    // Only the eager row exists — untouched by clearSession.
+    const results = localResults();
+    expect(results).toHaveLength(1);
+    expect(results[0].result).toBe('desisted');
   });
 
   it('clearSession emits nothing for anonymous pick-only sessions', () => {

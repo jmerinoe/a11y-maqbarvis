@@ -3,7 +3,7 @@
 
 import { app } from '@azure/functions';
 import { requireEventKey } from '../lib/auth.js';
-import { createUser, userExists, createResult, listResults, listExperienceIds, ensureTables } from '../lib/table.js';
+import { createUser, userExists, createResult, findResultByRun, updateResult, listResults, listExperienceIds, ensureTables } from '../lib/table.js';
 
 function normalize(name) {
   return (name || '').trim().replace(/\s+/g, ' ').toLocaleLowerCase();
@@ -53,28 +53,41 @@ app.http('results', {
     if (denied) return denied;
 
     const body = await request.json().catch(() => ({}));
-    const { user, experienceId, startedAt, endedAt, elapsedMs, routeMinutes, appointmentAt, result } = body;
+    const { user, experienceId, startedAt, endedAt, elapsedMs, routeMinutes, appointmentAt, result, supersedesStartedAt } = body;
     if (
       !user || !experienceId || !startedAt || !endedAt ||
       typeof elapsedMs !== 'number' || elapsedMs <= 0 ||
       (routeMinutes != null && typeof routeMinutes !== 'number') ||
       (appointmentAt != null && typeof appointmentAt !== 'string') ||
-      (result != null && !['completed', 'abandoned', 'desisted'].includes(result))
+      (result != null && !['completed', 'abandoned', 'desisted'].includes(result)) ||
+      (supersedesStartedAt != null && typeof supersedesStartedAt !== 'string')
     ) {
       return { status: 400, jsonBody: { ok: false, error: 'invalid result payload' } };
     }
 
     await ensureTables();
-    const keys = await createResult({
+    // Null clears the field on Merge — a converted row drops metrics it
+    // doesn't carry.
+    const fields = {
       user: String(user),
-      experienceId: String(experienceId),
       startedAt,
       endedAt,
       elapsedMs,
-      routeMinutes,
-      appointmentAt,
+      routeMinutes: routeMinutes ?? null,
+      appointmentAt: appointmentAt ?? null,
       result: result || 'completed',
-    });
+    };
+    // Upsert: `supersedesStartedAt` links an outcome to the eager DES row
+    // created at registration; the natural key catches sweep re-posts that
+    // only advance the DES row's elapsed/endedAt.
+    for (const key of [supersedesStartedAt, startedAt]) {
+      if (!key) continue;
+      const existing = await findResultByRun(experienceId, user, key);
+      if (!existing) continue;
+      await updateResult(existing.partitionKey, existing.rowKey, fields);
+      return { status: 200, jsonBody: { ok: true, partitionKey: existing.partitionKey, rowKey: existing.rowKey } };
+    }
+    const keys = await createResult({ ...fields, experienceId: String(experienceId) });
     return { status: 201, jsonBody: { ok: true, ...keys } };
   },
 });

@@ -113,7 +113,7 @@ const mockApi = {
 
       if (path === '/results' && req.method === 'POST') {
         const body = await readBody(req);
-        const { user, experienceId, startedAt, endedAt, elapsedMs, routeMinutes, appointmentAt, result } = body;
+        const { user, experienceId, startedAt, endedAt, elapsedMs, routeMinutes, appointmentAt, result, supersedesStartedAt } = body;
         if (
           !user || !experienceId || !startedAt || !endedAt ||
           typeof elapsedMs !== 'number' || elapsedMs <= 0 ||
@@ -122,6 +122,19 @@ const mockApi = {
           (result != null && !['completed', 'abandoned', 'desisted'].includes(result))
         ) {
           return send({ ok: false, error: 'invalid result payload' }, 400);
+        }
+        // Upsert — mirrors the real API: supersedesStartedAt links the outcome
+        // to the eager DES row, the natural key catches sweep re-posts.
+        for (const key of [supersedesStartedAt, startedAt]) {
+          if (!key) continue;
+          const e = results.find(
+            (r) => r.partitionKey === String(experienceId) && r.user === String(user) && r.startedAt === key
+          );
+          if (!e) continue;
+          Object.assign(e, { startedAt, endedAt, elapsedMs, result: result || 'completed' });
+          if (routeMinutes == null) delete e.routeMinutes; else e.routeMinutes = routeMinutes;
+          if (appointmentAt == null) delete e.appointmentAt; else e.appointmentAt = appointmentAt;
+          return send({ ok: true, partitionKey: e.partitionKey, rowKey: e.rowKey });
         }
         const e = addResult(body);
         return send({ ok: true, partitionKey: e.partitionKey, rowKey: e.rowKey }, 201);

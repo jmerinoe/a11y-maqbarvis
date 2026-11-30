@@ -162,6 +162,9 @@ export function recordDesisted(entry, fallbackEnd = Date.now()) {
     endedAt: new Date(end).toISOString(),
     elapsedMs: Math.max(1, end - base),
     result: 'desisted',
+    // The eager DES row is keyed by registeredAt — target it even when the
+    // posted startedAt is the timer start, so the update lands in place.
+    supersedesStartedAt: new Date(entry.registeredAt).toISOString(),
   });
 }
 
@@ -192,6 +195,17 @@ export function registerOpenRun(session) {
   }
   setOpenRuns([...getOpenRuns(), entry]);
   startHeartbeat();
+  // Eager DES: the participant lands in the records table at registration
+  // time 00:00. The row is updated in place on close (sweep) or converted to
+  // the real outcome (submitResult + supersedesStartedAt).
+  submitResult({
+    user: session.user,
+    experienceId: session.experienceId,
+    startedAt: new Date(session.registeredAt).toISOString(),
+    endedAt: new Date(session.registeredAt).toISOString(),
+    elapsedMs: 1,
+    result: 'desisted',
+  });
 }
 
 // Boot-time sweep: entries whose heartbeat stopped belong to tabs that died
@@ -208,26 +222,43 @@ export function sweepDeadOpenRuns(now = Date.now()) {
   }
 }
 
+// Locate the open-run entry a record belongs to: outcome records carry the
+// timer start, which markTimerStarted stamps on the entry; never-timed
+// records match on registeredAt.
+function findOpenRunByRecord(record) {
+  const startedMs = Date.parse(record.startedAt);
+  return getOpenRuns().find(
+    (r) =>
+      r.user === record.user &&
+      r.experienceId === record.experienceId &&
+      (r.startedAt ?? r.registeredAt) === startedMs
+  );
+}
+
 // A recorded outcome closes its open run — no DES can follow for it.
 function closeOpenRunByRecord(record) {
-  const startedMs = Date.parse(record.startedAt);
-  const remaining = getOpenRuns().filter(
-    (r) =>
-      !(
-        r.user === record.user &&
-        r.experienceId === record.experienceId &&
-        (r.startedAt ?? r.registeredAt) === startedMs
-      )
-  );
+  const entry = findOpenRunByRecord(record);
+  if (!entry) return;
+  const remaining = getOpenRuns().filter((r) => r.id !== entry.id);
   setOpenRuns(remaining);
   if (remaining.length === 0) stopHeartbeat();
 }
 
 // --- Results / ranking ---
 
+// Upsert: a record matching an existing row's (user, experienceId, startedAt)
+// updates it in place. `supersedesStartedAt` retargets the match — an outcome
+// lands on the eager DES row created at registration (keyed by registeredAt)
+// even though its own startedAt is the timer start.
 export function saveResult(record) {
   const results = loadJson(localStorage, RESULTS_KEY, []);
-  results.push(record);
+  const key = record.supersedesStartedAt ?? record.startedAt;
+  const idx = results.findIndex(
+    (r) => r.user === record.user && r.experienceId === record.experienceId && r.startedAt === key
+  );
+  const { supersedesStartedAt, ...clean } = record;
+  if (idx === -1) results.push(clean);
+  else results[idx] = { ...results[idx], ...clean };
   localStorage.setItem(RESULTS_KEY, JSON.stringify(results));
 }
 
@@ -242,8 +273,14 @@ function setPendingResults(list) {
 // Submit a completed run: always recorded locally; when the API is
 // configured it is also sent to the server and queued for retry on failure.
 export async function submitResult(record) {
+  if (record.result !== 'desisted') {
+    // Link the outcome to the eager DES row created at registration so the
+    // upsert converts it instead of appending a second row.
+    const entry = findOpenRunByRecord(record);
+    if (entry) record.supersedesStartedAt = new Date(entry.registeredAt).toISOString();
+    closeOpenRunByRecord(record);
+  }
   saveResult(record);
-  if (record.result !== 'desisted') closeOpenRunByRecord(record);
   if (!apiEnabled()) return { ok: true, queued: false };
 
   try {

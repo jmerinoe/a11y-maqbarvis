@@ -21,6 +21,10 @@ vi.mock('@azure/data-tables', () => ({
       createEntity: async (entity) => {
         store.set(`${entity.partitionKey}|${entity.rowKey}`, { ...entity });
       },
+      updateEntity: async (entity) => {
+        const key = `${entity.partitionKey}|${entity.rowKey}`;
+        store.set(key, { ...store.get(key), ...entity });
+      },
       listEntities: async function* () {
         yield* store.values();
       },
@@ -64,6 +68,44 @@ describe('POST /api/results — result validation', () => {
     const res = await handlers.get('results')(req({ ...validPayload, result: 'cheated' }));
     expect(res.status).toBe(400);
     expect(store.size).toBe(0);
+  });
+});
+
+describe('POST /api/results — upsert', () => {
+  it('re-posting the same key updates the row instead of duplicating', async () => {
+    await handlers.get('results')(req({ ...validPayload, result: 'desisted' }));
+    const res = await handlers.get('results')(
+      req({ ...validPayload, endedAt: '2026-01-01T10:05:00Z', elapsedMs: 300000, result: 'desisted' })
+    );
+    expect(res.status).toBe(200);
+    const rows = [...store.values()];
+    expect(rows).toHaveLength(1);
+    expect(rows[0].endedAt).toBe('2026-01-01T10:05:00Z');
+    expect(rows[0].elapsedMs).toBe(300000);
+  });
+
+  it('supersedesStartedAt converts the eager DES row into the outcome', async () => {
+    // Eager DES created at registration (registeredAt key).
+    await handlers.get('results')(
+      req({ ...validPayload, startedAt: '2026-01-01T10:00:00Z', endedAt: '2026-01-01T10:00:00Z', elapsedMs: 1, result: 'desisted' })
+    );
+    // Outcome carries the timer start + supersedes link back to registration.
+    const res = await handlers.get('results')(
+      req({
+        ...validPayload,
+        startedAt: '2026-01-01T10:01:00Z',
+        endedAt: '2026-01-01T10:08:00Z',
+        elapsedMs: 420000,
+        result: 'completed',
+        supersedesStartedAt: '2026-01-01T10:00:00Z',
+      })
+    );
+    expect(res.status).toBe(200);
+    const rows = [...store.values()];
+    expect(rows).toHaveLength(1);
+    expect(rows[0].result).toBe('completed');
+    expect(rows[0].startedAt).toBe('2026-01-01T10:01:00Z');
+    expect(rows[0].elapsedMs).toBe(420000);
   });
 });
 

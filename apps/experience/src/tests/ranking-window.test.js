@@ -143,9 +143,10 @@ describe('Ranking window', () => {
 
   it('anchors on the best run and highlights every self row in the window', async () => {
     seed(25);
-    saveResult(mk('Ana', 115000, 26)); // 12th
-    saveResult(mk('Ana', 135000, 27)); // 14th
-    saveResult(mk('Ana', 290000, 28)); // 26th, outside the window
+    // Distinct startedAt per run — saveResult upserts on (user, exp, start).
+    saveResult({ ...mk('Ana', 115000, 26), startedAt: '2026-01-01T00:00:26Z' }); // 12th
+    saveResult({ ...mk('Ana', 135000, 27), startedAt: '2026-01-01T00:00:27Z' }); // 14th
+    saveResult({ ...mk('Ana', 290000, 28), startedAt: '2026-01-01T00:00:28Z' }); // 26th, outside the window
     setSession({ user: 'Ana', experienceId: 'screen-reader' });
     await renderRanking(document.getElementById('app'));
 

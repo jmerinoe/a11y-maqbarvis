@@ -83,6 +83,19 @@ export async function createResult(record) {
   return { partitionKey: entity.partitionKey, rowKey: entity.rowKey };
 }
 
+// Find the result row for a run: the natural key is (experienceId, user,
+// startedAt) — the eager DES row uses the registration time, the outcome
+// record the timer start, so callers may try several keys.
+export async function findResultByRun(experienceId, user, startedAt) {
+  const { results } = getTableClients();
+  const esc = (s) => String(s).replace(/'/g, "''");
+  const filter = `PartitionKey eq '${esc(experienceId)}' and user eq '${esc(user)}' and startedAt eq '${esc(startedAt)}'`;
+  for await (const e of results.listEntities({ queryOptions: { filter } })) {
+    return e;
+  }
+  return null;
+}
+
 export async function listResults(experienceId) {
   const { results } = getTableClients();
   const filter = experienceId
