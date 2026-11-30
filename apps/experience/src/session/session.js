@@ -12,6 +12,9 @@ const PENDING_KEY = 'faro-results-pending';
 const SESSION_KEY = 'faro-session';
 const OPEN_RUNS_KEY = 'faro-open-runs';
 const HEARTBEAT_MS = 15000;
+// An entry whose lastSeen is this old belongs to a dead tab — a live one
+// heartbeats every HEARTBEAT_MS.
+const STALE_MS = HEARTBEAT_MS * 2;
 
 function normalize(name) {
   return name.trim().replace(/\s+/g, ' ').toLocaleLowerCase();
@@ -86,7 +89,9 @@ export function markTimerStarted() {
     const runs = getOpenRuns();
     const idx = runs.findIndex((r) => r.id === session.registeredAt);
     if (idx !== -1) {
-      runs[idx] = { ...runs[idx], startedAt: session.startedAt };
+      // The run was provably alive at timer start — lastSeen may still hold
+      // the registration time if no heartbeat has ticked yet.
+      runs[idx] = { ...runs[idx], startedAt: session.startedAt, lastSeen: Math.max(runs[idx].lastSeen, session.startedAt) };
       setOpenRuns(runs);
     }
   }
@@ -148,7 +153,7 @@ export function closeOpenRun(id) {
 // is the timer start when the run got that far, else the registration time.
 export function recordDesisted(entry, fallbackEnd = Date.now()) {
   const base = entry.startedAt ?? entry.registeredAt;
-  const end = entry.lastSeen ?? fallbackEnd;
+  const end = Math.max(entry.lastSeen ?? fallbackEnd, base);
   closeOpenRun(entry.id);
   return submitResult({
     user: entry.user,
@@ -187,6 +192,20 @@ export function registerOpenRun(session) {
   }
   setOpenRuns([...getOpenRuns(), entry]);
   startHeartbeat();
+}
+
+// Boot-time sweep: entries whose heartbeat stopped belong to tabs that died
+// without an outcome — close them as DES without waiting for a login. The
+// live session's own entry is never touched (a reload keeps sessionStorage,
+// so its run is still alive and heartbeating); recently-closed runs stay for
+// the delayed re-sweep or the next registration.
+export function sweepDeadOpenRuns(now = Date.now()) {
+  const liveId = getSession()?.registeredAt;
+  for (const entry of getOpenRuns()) {
+    if (entry.id === liveId) continue;
+    if (now - (entry.lastSeen ?? 0) < STALE_MS) continue;
+    recordDesisted(entry);
+  }
 }
 
 // A recorded outcome closes its open run — no DES can follow for it.

@@ -3,9 +3,16 @@
 import { initRouter, handleRouteChange } from './router.js';
 import { getState, subscribe } from './store.js';
 import { bindModerator } from './experiences/screen-reader/moderator/moderator.js';
+import { sweepDeadOpenRuns } from './session/session.js';
 
 // Set default language
 document.documentElement.lang = 'es';
+
+// Close dead open runs as DES — a closed tab can't report itself, so any
+// open app instance flushes entries whose heartbeat stopped. Boot sweep plus
+// a periodic re-check so a just-closed run is emitted even if nobody logs in.
+sweepDeadOpenRuns();
+setInterval(sweepDeadOpenRuns, 30000);
 
 // Register the global Ctrl+M moderator listener once
 bindModerator();

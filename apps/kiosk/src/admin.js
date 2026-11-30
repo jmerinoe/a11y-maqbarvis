@@ -123,7 +123,7 @@ async function renderAdmin(app, notice = '') {
         </section>
 
         <section>
-          <h2>Registros (${results.length})</h2>
+          <h2>Registros (${results.length}) <button id="admin-refresh" class="admin-refresh" type="button">Actualizar</button></h2>
           <table class="admin-table">
             <thead><tr><th scope="col">Participante</th><th scope="col">Experiencia</th>${showRoute ? '<th scope="col">Ruta</th>' : ''}<th scope="col">Tiempo</th><th scope="col">Fin</th><th scope="col">Acciones</th></tr></thead>
             <tbody>${rows || `<tr><td colspan="${showRoute ? 6 : 5}">Sin registros</td></tr>`}</tbody>
@@ -175,6 +175,8 @@ async function renderAdmin(app, notice = '') {
 
 function bindAdmin(app, results) {
   const showRoute = results.some((r) => r.routeMinutes != null);
+
+  document.getElementById('admin-refresh').addEventListener('click', () => renderAdmin(app));
 
   document.getElementById('admin-logout').addEventListener('click', () => {
     clearAdminPin();

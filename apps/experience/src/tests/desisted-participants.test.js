@@ -13,6 +13,7 @@ import {
   registerOpenRun,
   markTimerStarted,
   recordDesisted,
+  sweepDeadOpenRuns,
 } from '../session/session.js';
 import { setLanguage } from '../i18n/index.js';
 
@@ -109,6 +110,36 @@ describe('DES — desisted participants', () => {
     expect(entry.startedAt).toBeGreaterThan(entry.registeredAt);
   });
 
+  it('markTimerStarted also advances lastSeen so the end never precedes the start', () => {
+    // Login an hour ago, press Continuar just now, close before the next
+    // heartbeat: lastSeen still held registration time.
+    const session = loginSession('Belén', 'chromatic', 3600000);
+    registerOpenRun(session);
+    markTimerStarted();
+
+    const entry = openRuns()[0];
+    expect(entry.lastSeen).toBeGreaterThanOrEqual(entry.startedAt);
+
+    recordDesisted(entry);
+    const rec = localResults()[0];
+    expect(rec.result).toBe('desisted');
+    expect(new Date(rec.endedAt).getTime()).toBeGreaterThanOrEqual(
+      new Date(rec.startedAt).getTime()
+    );
+  });
+
+  it('a stale lastSeen never produces endedAt < startedAt', () => {
+    // Entry whose lastSeen lags behind startedAt (closed before a heartbeat).
+    const stale = staleEntry({ lastSeen: staleEntry().registeredAt + 1000 });
+    localStorage.setItem(OPEN_RUNS_KEY, JSON.stringify([stale]));
+
+    registerOpenRun(loginSession('Belén'));
+
+    const rec = localResults()[0];
+    expect(rec.endedAt).toBe(new Date(stale.startedAt).toISOString());
+    expect(rec.elapsedMs).toBe(1);
+  });
+
   it('a completed/abandoned submit removes the open run; a desisted one does not', async () => {
     const session = loginSession('Ana');
     registerOpenRun(session);
@@ -199,6 +230,28 @@ describe('DES — desisted participants', () => {
     const dead = runs.find((r) => r.user === 'Ana');
     expect(live.lastSeen).toBeGreaterThanOrEqual(before);
     expect(dead.lastSeen).toBe(stale.lastSeen);
+  });
+
+  it('the boot sweep closes stale runs but spares live and fresh ones', () => {
+    // Explicit ids — staleEntry's default id derives from Date.now() and can
+    // collide with the test session's registeredAt (both are ~now-600000).
+    const stale = staleEntry({ id: 'stale-run' }); // lastSeen 6 min ago — dead
+    const fresh = staleEntry({ id: 'fresh-run', user: 'Cid', lastSeen: Date.now() - 5000 });
+
+    // A live session's own entry survives even when lastSeen is stale —
+    // a reload keeps sessionStorage, so the run is still alive.
+    const session = loginSession('Belén', 'screen-reader', 600000);
+    const live = staleEntry({
+      id: session.registeredAt,
+      user: 'Belén',
+      lastSeen: Date.now() - 600000,
+    });
+    localStorage.setItem(OPEN_RUNS_KEY, JSON.stringify([stale, fresh, live]));
+
+    sweepDeadOpenRuns();
+
+    expect(localResults().map((r) => r.user)).toEqual(['Ana']);
+    expect(openRuns().map((r) => r.user).sort()).toEqual(['Belén', 'Cid']);
   });
 
   it('a desisted record never appears in the ranking', () => {
