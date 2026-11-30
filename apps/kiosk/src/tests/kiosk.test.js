@@ -295,6 +295,11 @@ describe('admin mode', () => {
     expect(document.querySelector('.admin-dnf').textContent).toBe('DNF');
   });
 
+  it('shows a DES chip on desisted records', async () => {
+    await openAdmin([rec({ result: 'desisted' })]);
+    expect(document.querySelector('.admin-des').textContent).toBe('DES');
+  });
+
   it('enables the cycles input only in ranking+video mode', async () => {
     await openAdmin([]);
     const cycles = document.getElementById('video-cycles');

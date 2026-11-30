@@ -2,7 +2,7 @@
 // (accessible, no traps)
 
 import { t } from '../i18n/index.js';
-import { getSession, registerUserAsync, setSession } from '../session/session.js';
+import { getSession, registerUserAsync, registerOpenRun, setSession } from '../session/session.js';
 import { navigate } from '../router.js';
 import { panelShell } from '../components/panel-shell.js';
 
@@ -47,7 +47,8 @@ export function renderLogin(container) {
       return;
     }
 
-    setSession({ ...getSession(), user: result.name });
+    setSession({ ...getSession(), user: result.name, registeredAt: Date.now() });
+    registerOpenRun(getSession());
     navigate('#/instructions');
   });
 }

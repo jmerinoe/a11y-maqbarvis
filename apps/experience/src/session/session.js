@@ -10,6 +10,8 @@ const USERS_KEY = 'faro-users';
 const RESULTS_KEY = 'faro-results';
 const PENDING_KEY = 'faro-results-pending';
 const SESSION_KEY = 'faro-session';
+const OPEN_RUNS_KEY = 'faro-open-runs';
+const HEARTBEAT_MS = 15000;
 
 function normalize(name) {
   return name.trim().replace(/\s+/g, ' ').toLocaleLowerCase();
@@ -69,6 +71,7 @@ export function setSession(session) {
 }
 
 export function clearSession() {
+  desistOpenSession(getSession());
   sessionStorage.removeItem(SESSION_KEY);
   sessionStorage.removeItem('faro-pending-congrats');
   sessionStorage.removeItem('faro-pending-baseline');
@@ -80,6 +83,12 @@ export function markTimerStarted() {
   if (session && !session.startedAt) {
     session.startedAt = Date.now();
     setSession(session);
+    const runs = getOpenRuns();
+    const idx = runs.findIndex((r) => r.id === session.registeredAt);
+    if (idx !== -1) {
+      runs[idx] = { ...runs[idx], startedAt: session.startedAt };
+      setOpenRuns(runs);
+    }
   }
   return session;
 }
@@ -90,6 +99,109 @@ export function isReplaySession(session) {
   return (
     session != null && (session.baselineMs != null || session.abandoned === true)
   );
+}
+
+// --- Open runs (participants without a recorded outcome) ---
+//
+// Every registered session owns an entry here so it can be closed later as
+// `desisted` — either by clearSession (session drop: picker navigation,
+// "Nuevo participante") or by the sweep in registerOpenRun (next registrant
+// closes runs whose tabs died). The heartbeat refreshes lastSeen only on the
+// live entry, so a stale entry keeps its real end time.
+
+let heartbeatId = null;
+
+function getOpenRuns() {
+  return loadJson(localStorage, OPEN_RUNS_KEY, []);
+}
+
+function setOpenRuns(list) {
+  localStorage.setItem(OPEN_RUNS_KEY, JSON.stringify(list));
+}
+
+function startHeartbeat() {
+  if (heartbeatId) return;
+  heartbeatId = setInterval(() => {
+    const session = getSession();
+    if (session?.registeredAt == null) return;
+    const runs = getOpenRuns();
+    const idx = runs.findIndex((r) => r.id === session.registeredAt);
+    if (idx === -1) return;
+    runs[idx] = { ...runs[idx], lastSeen: Date.now() };
+    setOpenRuns(runs);
+  }, HEARTBEAT_MS);
+}
+
+function stopHeartbeat() {
+  if (!heartbeatId) return;
+  clearInterval(heartbeatId);
+  heartbeatId = null;
+}
+
+export function closeOpenRun(id) {
+  const remaining = getOpenRuns().filter((r) => r.id !== id);
+  setOpenRuns(remaining);
+  if (remaining.length === 0) stopHeartbeat();
+}
+
+// Emit a `desisted` record for an open run and close its entry. `startedAt`
+// is the timer start when the run got that far, else the registration time.
+export function recordDesisted(entry, fallbackEnd = Date.now()) {
+  const base = entry.startedAt ?? entry.registeredAt;
+  const end = entry.lastSeen ?? fallbackEnd;
+  closeOpenRun(entry.id);
+  return submitResult({
+    user: entry.user,
+    experienceId: entry.experienceId,
+    startedAt: new Date(base).toISOString(),
+    endedAt: new Date(end).toISOString(),
+    elapsedMs: Math.max(1, end - base),
+    result: 'desisted',
+  });
+}
+
+// Single choke point for session drops: emits DES when the live session has
+// a registered user and no recorded outcome.
+export function desistOpenSession(session) {
+  if (!session?.user || session.registeredAt == null) return;
+  if (session.completedAt || session.abandoned) return;
+  const entry = getOpenRuns().find((r) => r.id === session.registeredAt);
+  if (entry) recordDesisted(entry);
+}
+
+// Called at login after successful registration: upserts the session's open
+// run and sweeps every other entry — leftovers belong to runs that died
+// without an outcome (closed tab, dropped session).
+export function registerOpenRun(session) {
+  if (!session?.user || session.registeredAt == null) return;
+  const entry = {
+    id: session.registeredAt,
+    user: session.user,
+    experienceId: session.experienceId,
+    registeredAt: session.registeredAt,
+    startedAt: session.startedAt ?? null,
+    lastSeen: Date.now(),
+  };
+  for (const stale of getOpenRuns().filter((r) => r.id !== entry.id)) {
+    recordDesisted(stale);
+  }
+  setOpenRuns([...getOpenRuns(), entry]);
+  startHeartbeat();
+}
+
+// A recorded outcome closes its open run — no DES can follow for it.
+function closeOpenRunByRecord(record) {
+  const startedMs = Date.parse(record.startedAt);
+  const remaining = getOpenRuns().filter(
+    (r) =>
+      !(
+        r.user === record.user &&
+        r.experienceId === record.experienceId &&
+        (r.startedAt ?? r.registeredAt) === startedMs
+      )
+  );
+  setOpenRuns(remaining);
+  if (remaining.length === 0) stopHeartbeat();
 }
 
 // --- Results / ranking ---
@@ -112,6 +224,7 @@ function setPendingResults(list) {
 // configured it is also sent to the server and queued for retry on failure.
 export async function submitResult(record) {
   saveResult(record);
+  if (record.result !== 'desisted') closeOpenRunByRecord(record);
   if (!apiEnabled()) return { ok: true, queued: false };
 
   try {

@@ -59,7 +59,7 @@ app.http('results', {
       typeof elapsedMs !== 'number' || elapsedMs <= 0 ||
       (routeMinutes != null && typeof routeMinutes !== 'number') ||
       (appointmentAt != null && typeof appointmentAt !== 'string') ||
-      (result != null && result !== 'completed' && result !== 'abandoned')
+      (result != null && !['completed', 'abandoned', 'desisted'].includes(result))
     ) {
       return { status: 400, jsonBody: { ok: false, error: 'invalid result payload' } };
     }

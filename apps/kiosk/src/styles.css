@@ -650,15 +650,16 @@ body[data-theme='glass']::before { /* fine grid backdrop */
   border-bottom: 1px solid #1c2a52;
 }
 .admin-table th { color: #93a5c7; text-transform: uppercase; font-size: 0.75rem; letter-spacing: 0.1em; }
-.admin-dnf {
+.admin-dnf, .admin-des {
   margin-left: 0.4rem;
   padding: 0.1rem 0.35rem;
   font-size: 0.7rem;
   font-weight: 700;
-  color: #f87171;
-  border: 1px solid #f87171;
+  border: 1px solid;
   border-radius: 4px;
 }
+.admin-dnf { color: #f87171; border-color: #f87171; }
+.admin-des { color: #fbbf24; border-color: #fbbf24; }
 .admin-actions { white-space: nowrap; }
 .admin-actions button, .admin-header button, .reset-exp, .theme-btn {
   background: rgba(20, 28, 54, 0.55);
