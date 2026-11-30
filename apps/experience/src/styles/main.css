@@ -567,6 +567,15 @@ fieldset.variant-selector {
   margin-top: 1.5rem;
 }
 
+.ranking-note {
+  color: var(--color-muted);
+  font-size: 0.85rem;
+  font-style: italic;
+  line-height: 1.5;
+  margin-top: 0.75rem;
+  max-width: 42rem;
+}
+
 .validation-message {
   color: var(--color-error);
   font-size: 0.95rem;

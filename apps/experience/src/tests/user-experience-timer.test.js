@@ -342,7 +342,7 @@ describe('User experience timer flow', () => {
     expect(rows.length).toBe(1);
     expect(rows[0].textContent).toContain('Ana');
     expect(rows[0].textContent).toContain('03:42');
-    expect(document.getElementById('ranking-new-participant').textContent).toBe('Nuevo participante');
+    expect(document.getElementById('ranking-new-participant').textContent).toBe('Iniciar otra experiencia');
 
     document.getElementById('ranking-new-participant').click();
     expect(getSession()).toBeNull();

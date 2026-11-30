@@ -110,7 +110,7 @@ export function isReplaySession(session) {
 //
 // Every registered session owns an entry here so it can be closed later as
 // `desisted` — either by clearSession (session drop: picker navigation,
-// "Nuevo participante") or by the sweep in registerOpenRun (next registrant
+// "Iniciar otra experiencia") or by the sweep in registerOpenRun (next registrant
 // closes runs whose tabs died). The heartbeat refreshes lastSeen only on the
 // live entry, so a stale entry keeps its real end time.
 

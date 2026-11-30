@@ -67,6 +67,7 @@ export async function renderRanking(container) {
               <tbody>${body}</tbody>
             </table>`
       }
+      ${session && experience ? `<p class="ranking-note">${t('ranking.retryNote')}</p>` : ''}
       <div class="ranking-actions">
         ${session && experience ? `<button id="ranking-retry" class="btn-secondary">${t('ranking.retry')}</button>` : ''}
         <button id="ranking-new-participant" class="btn-primary">${t('ranking.newParticipant')}</button>
@@ -76,7 +77,7 @@ export async function renderRanking(container) {
 
   // Barrier-free replay: no timer is shown — startedAt is still refreshed
   // so the completion dialog can diff against the recorded baseline; the
-  // HUD offers "Nuevo participante" instead of "Me rindo".
+  // HUD offers "Iniciar otra experiencia" instead of "Me rindo".
   const retryBtn = document.getElementById('ranking-retry');
   if (retryBtn) {
     retryBtn.addEventListener('click', () => {

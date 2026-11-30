@@ -161,7 +161,8 @@ export const en = {
   'experience.pinUnavailable': 'Cannot verify the PIN right now. Try again.',
 
   'ranking.retry': 'Retry mission without barriers',
-  'ranking.newParticipant': 'New participant',
+  'ranking.retryNote': 'By pressing «Retry mission without barriers» you can run the experience again without encountering the barriers targeted by the experience.',
+  'ranking.newParticipant': 'Start another experience',
   'ranking.you': '— your position',
   'ranking.dnfLabel': '— experience not completed',
 

@@ -47,7 +47,7 @@ export function mountExperienceTimer(startedAt) {
 }
 
 // Replay mode (barrier-free re-run): no timer, no give-up — a single
-// "Nuevo participante" button that exits to the experience picker. The
+// "Iniciar otra experiencia" button that exits to the experience picker. The
 // router clears the session when the picker loads, so no teardown here.
 export function mountReplayHud() {
   stopExperienceTimer();

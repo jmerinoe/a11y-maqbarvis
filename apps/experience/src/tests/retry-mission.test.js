@@ -1,6 +1,6 @@
 // retry-mission.test.js — the ranking screen offers "Repetir misión sin
 // barreras": the participant repeats the flow sighted, NO timer is shown
-// (the replay HUD offers "Nuevo participante" instead of "Me rindo"), and
+// (the replay HUD offers "Iniciar otra experiencia" instead of "Me rindo"), and
 // the new time is NOT submitted — only compared against the recorded
 // (baseline) attempt.
 
@@ -57,6 +57,10 @@ describe('Retry mission (sighted re-run)', () => {
     expect(retry).not.toBeNull();
     expect(retry.textContent).toContain('Repetir misión sin barreras');
 
+    const note = document.querySelector('.ranking-note');
+    expect(note).not.toBeNull();
+    expect(note.textContent).toContain('«Repetir misión sin barreras»');
+
     const before = Date.now();
     retry.click();
 
@@ -66,15 +70,15 @@ describe('Retry mission (sighted re-run)', () => {
     expect(session.completedAt).toBeUndefined();
     expect(session.baselineMs).toBe(240000);
     // No timer and no give-up during replay — the HUD offers
-    // "Nuevo participante" instead.
+    // "Iniciar otra experiencia" instead.
     expect(document.getElementById('experience-timer')).toBeNull();
     expect(document.getElementById('give-up-btn')).toBeNull();
     const hudBtn = document.getElementById('replay-new-participant');
     expect(hudBtn).not.toBeNull();
-    expect(hudBtn.textContent).toBe('Nuevo participante');
+    expect(hudBtn.textContent).toBe('Iniciar otra experiencia');
   });
 
-  it('the replay HUD "Nuevo participante" exits to the picker and clears the session', async () => {
+  it('the replay HUD "Iniciar otra experiencia" exits to the picker and clears the session', async () => {
     setSession({
       user: 'Tester',
       experienceId: 'screen-reader',
