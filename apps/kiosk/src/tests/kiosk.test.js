@@ -392,6 +392,54 @@ describe('admin mode', () => {
     expect(document.getElementById('filter-exp').value).toBe('chromatic');
   });
 
+  it('offers a result filter with Todos, Éxito, DNF and DES', async () => {
+    await openAdmin([]);
+    const select = document.getElementById('filter-result');
+    expect(select).not.toBeNull();
+    expect([...select.options].map((o) => o.value)).toEqual([
+      '', 'completed', 'abandoned', 'desisted',
+    ]);
+    expect(select.value).toBe('');
+  });
+
+  it('filters by result and combines with the experience filter', async () => {
+    const { api } = await import('../api.js');
+    const results = [
+      rec({ result: 'completed' }),
+      rec({ partitionKey: 'chromatic', rowKey: 'rk2', user: 'Belén', result: 'desisted' }),
+      rec({ partitionKey: 'chromatic', rowKey: 'rk3', user: 'Cid', result: 'abandoned' }),
+      rec({ partitionKey: 'screen-reader', rowKey: 'rk4', user: 'Dani', experienceId: 'screen-reader', result: 'desisted', routeMinutes: undefined }),
+    ];
+    await openAdmin(results);
+    api.adminResults.mockResolvedValue({ status: 200, data: { results } });
+
+    const setFilter = async (id, value, rows) => {
+      const select = document.getElementById(id);
+      select.value = value;
+      select.dispatchEvent(new Event('change'));
+      await vi.waitFor(() => {
+        expect(document.querySelectorAll('.admin-table tbody tr')).toHaveLength(rows);
+      });
+    };
+
+    // Module state persists across tests — reset the experience filter first.
+    await setFilter('filter-exp', '', 4);
+    // Resultado = DES → only the two desisted rows.
+    await setFilter('filter-result', 'desisted', 2);
+    // + Experiencia = chromatic → only Belén's chromatic DES row.
+    await setFilter('filter-exp', 'chromatic', 1);
+
+    const row = document.querySelector('.admin-table tbody tr');
+    expect(row.textContent).toContain('Belén');
+    expect(row.textContent).toContain('DES');
+    expect(document.getElementById('filter-result').value).toBe('desisted');
+    expect(document.getElementById('filter-exp').value).toBe('chromatic');
+
+    // Reset module state for later tests.
+    await setFilter('filter-exp', '', 2);
+    await setFilter('filter-result', '', 4);
+  });
+
   it('enables the cycles input only in ranking+video mode', async () => {
     await openAdmin([]);
     const cycles = document.getElementById('video-cycles');

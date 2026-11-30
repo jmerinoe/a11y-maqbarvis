@@ -632,6 +632,23 @@ body[data-theme='glass']::before { /* fine grid backdrop */
 }
 .admin-form input:disabled { opacity: 0.4; }
 
+.admin-filters {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  flex-wrap: wrap;
+  margin: 0 0 0.8rem;
+}
+.admin-filters label { color: #93a5c7; font-size: 0.85rem; display: flex; gap: 0.5rem; align-items: center; }
+.admin-filters select {
+  padding: 0.45rem 0.7rem;
+  border-radius: 8px;
+  border: 1px solid #1c2a52;
+  background: #05060f;
+  color: #e8f4ff;
+  font-size: 0.95rem;
+}
+
 .btn-primary {
   background: #22e6ff;
   color: #05060f;
