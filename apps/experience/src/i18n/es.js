@@ -161,7 +161,7 @@ export const es = {
   'experience.pinUnavailable': 'No se puede verificar el PIN ahora mismo. Inténtalo de nuevo.',
 
   'ranking.retry': 'Repetir misión sin barreras',
-  'ranking.retryNote': 'Al pulsar el botón «Repetir misión sin barreras», podrás volver a realizar la experiencia sin encontrarte con las barreras objetivo de la experiencia.',
+  'ranking.retryNote': 'Al pulsar el botón «Repetir misión sin barreras», podrás volver a realizar la experiencia sin encontrarte con las barreras objetivo de la experiencia y comprobar cómo cambia la experiencia de usuario.',
   'ranking.newParticipant': 'Iniciar otra experiencia',
   'ranking.you': '— tu posición',
   'ranking.dnfLabel': '— experiencia no completada',

@@ -9,8 +9,9 @@
 - `main.css`: `.ranking-note` — muted color, 0.85rem italic, max-width 42rem.
   Note text amended twice; final es: "...podrás volver a realizar la
   experiencia sin encontrarte con las barreras objetivo de la
-  experiencia." / en: "...without encountering the barriers
-  targeted by the experience."
+  experiencia y comprobar cómo cambia la experiencia de
+  usuario." / en: "...without encountering the barriers targeted
+  by the experience and see how the user experience changes."
 - Note: the replay HUD button shares `ranking.newParticipant`, so it
   now also reads "Iniciar otra experiencia" (same action — exits to
   the picker). Comments updated.

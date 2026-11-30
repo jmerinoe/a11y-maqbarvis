@@ -11,10 +11,12 @@
 - es: «Al pulsar el botón "Repetir misión sin barreras", podrás volver
   a realizar la experiencia sin barreras y comprobar cómo cambia la
   experiencia de usuario sin encontrarte con las barreras objetivo
-  de la experiencia.»
+  de la experiencia y comprobar cómo cambia la experiencia
+  de usuario.»
 - en: 'By pressing "Retry mission without barriers" you can run the
   experience again barrier-free and see how the user experience
-  changes without encountering the barriers targeted by the experience.'
+  changes without encountering the barriers targeted by the
+  experience and see how the user experience changes.'
 - Rendered as a `<p class="ranking-note">` — always visible, announced
   to screen readers as regular text.
 
