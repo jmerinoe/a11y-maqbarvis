@@ -140,11 +140,9 @@ export const experiences = [
     },
     missionOutro: {
       es: [
-        '¡No estarás solo/a! Durante toda la experiencia estaremos a tu lado para ayudarte si lo necesitas.',
         'El reto consiste en descubrir <strong>las dificultades que pueden aparecer cuando una web utiliza únicamente el color para transmitir información</strong>. ¡Planifica bien tu ruta y <strong>que gane el más rápido</strong>!',
       ],
       en: [
-        'You will not be alone! We will be by your side throughout the experience to help you if needed.',
         'The challenge is to discover <strong>the difficulties that can appear when a website conveys information only through color</strong>. Plan your route well — and <strong>may the fastest win</strong>!',
       ],
     },
@@ -239,14 +237,12 @@ export const experiences = [
       es: [
         'Tu objetivo es conseguir <strong>la cita más próxima posible</strong> que cumpla todos estos requisitos.',
         '<strong>Gana quien consiga la cita más cercana</strong>. Si hay empate en la fecha y hora, ganará quien haya completado la reserva en menos tiempo.',
-        '¡No estarás solo/a! Durante todo el recorrido estaremos a tu lado para ayudarte si lo necesitas.',
         'El reto consiste en descubrir <strong>las dificultades que puede generar un lenguaje innecesariamente complejo</strong> y comprobar cómo influye en una tarea tan cotidiana como pedir una cita médica.',
         '¡Descifra el lenguaje, encuentra tu cita y <strong>que gane el más rápido</strong>!',
       ],
       en: [
         'Your goal is to get <strong>the closest possible appointment</strong> that meets all these requirements.',
         '<strong>Whoever gets the nearest appointment wins</strong>. On a date and time tie, whoever completed the booking in less time wins.',
-        'You will not be alone! We will be by your side throughout the journey to help you if needed.',
         'The challenge is to discover <strong>the difficulties that needlessly complex language can create</strong> and see how it affects such an everyday task as booking a medical appointment.',
         'Decipher the language, find your appointment — and <strong>may the fastest win</strong>!',
       ],
