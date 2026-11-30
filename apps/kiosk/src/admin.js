@@ -114,6 +114,11 @@ async function renderAdmin(app, notice = '') {
             <select id="add-exp">
               ${EXPERIENCE_IDS.map((id) => `<option value="${esc(id)}">${esc(id)}</option>`).join('')}
             </select>
+            <label class="sr-only" for="add-result">Resultado (vacío para completado)</label>
+            <select id="add-result">
+              <option value="">—</option>
+              <option value="abandoned">DNF</option>
+            </select>
             <label class="sr-only" for="add-route">Duración del trayecto en minutos (opcional)</label>
             <input id="add-route" type="number" min="1" step="1" placeholder="Ruta (min)" />
             <label class="sr-only" for="add-time">Tiempo en formato minutos dos puntos segundos</label>
@@ -206,8 +211,10 @@ function bindAdmin(app, results) {
       (routeMinutes !== undefined && (!Number.isFinite(routeMinutes) || routeMinutes <= 0))
     ) return;
     const endedAt = new Date().toISOString();
+    const result = document.getElementById('add-result').value;
     const { status } = await api.adminAdd({
       user, experienceId, startedAt: endedAt, endedAt, elapsedMs, routeMinutes,
+      ...(result ? { result } : {}),
     });
     renderAdmin(app, status === 201 ? 'Registro añadido' : 'Error al añadir');
   });

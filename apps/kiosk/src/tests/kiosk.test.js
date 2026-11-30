@@ -300,6 +300,40 @@ describe('admin mode', () => {
     expect(document.querySelector('.admin-des').textContent).toBe('DES');
   });
 
+  it('offers a result select with empty default and DNF', async () => {
+    await openAdmin([]);
+    const select = document.getElementById('add-result');
+    expect(select).not.toBeNull();
+    expect([...select.options].map((o) => o.value)).toEqual(['', 'abandoned']);
+    expect(select.value).toBe('');
+  });
+
+  it('sends result abandoned when DNF is selected', async () => {
+    const { api } = await import('../api.js');
+    await openAdmin([]);
+    document.getElementById('add-user').value = 'Ana';
+    document.getElementById('add-exp').value = 'chromatic';
+    document.getElementById('add-time').value = '02:30';
+    document.getElementById('add-result').value = 'abandoned';
+    document.getElementById('add-form').dispatchEvent(new Event('submit', { cancelable: true }));
+    await vi.waitFor(() => expect(api.adminAdd).toHaveBeenCalled());
+    const payload = api.adminAdd.mock.calls.at(-1)[0];
+    expect(payload.result).toBe('abandoned');
+    expect(payload.user).toBe('Ana');
+  });
+
+  it('sends no result field with the default option', async () => {
+    const { api } = await import('../api.js');
+    await openAdmin([]);
+    document.getElementById('add-user').value = 'Ana';
+    document.getElementById('add-exp').value = 'chromatic';
+    document.getElementById('add-time').value = '02:30';
+    document.getElementById('add-form').dispatchEvent(new Event('submit', { cancelable: true }));
+    await vi.waitFor(() => expect(api.adminAdd).toHaveBeenCalled());
+    const payload = api.adminAdd.mock.calls.at(-1)[0];
+    expect('result' in payload).toBe(false);
+  });
+
   it('enables the cycles input only in ranking+video mode', async () => {
     await openAdmin([]);
     const cycles = document.getElementById('video-cycles');
