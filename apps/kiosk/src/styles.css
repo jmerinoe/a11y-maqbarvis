@@ -616,7 +616,10 @@ body[data-theme='glass']::before { /* fine grid backdrop */
   padding-bottom: 1rem;
 }
 .admin-header h1 { font-size: 1.8rem; margin: 0; }
-.admin-back { color: #93a5c7; margin-right: 1rem; }
+.admin-back { display: inline-block; text-decoration: none; }
+/* Same font on both header controls — the back link inherits body font while
+   a <button> falls back to the smaller UA default. */
+.admin-header .admin-back, .admin-header button { font: inherit; }
 
 .admin-main { padding-top: 1.5rem; display: grid; gap: 2rem; }
 .admin-main h2 { font-size: 1.2rem; margin: 0 0 0.8rem; }
@@ -691,6 +694,28 @@ body[data-theme='glass']::before { /* fine grid backdrop */
 .admin-dnf { color: #f87171; border-color: #f87171; }
 .admin-des { color: #fbbf24; border-color: #fbbf24; }
 
+.admin-nav {
+  display: flex;
+  gap: 0.25rem;
+  border-bottom: 1px solid #1c2a52;
+  margin-bottom: 1.25rem;
+}
+.admin-nav-btn {
+  background: none;
+  border: none;
+  border-bottom: 2px solid transparent;
+  padding: 0.5rem 1rem;
+  color: #93a5c7;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.admin-nav-btn:hover { color: #e8f4ff; }
+.admin-nav-btn.active {
+  color: #22e6ff;
+  border-bottom-color: #22e6ff;
+}
+
 .admin-blind { margin-bottom: 1.5rem; }
 .admin-toggle {
   display: inline-flex;
@@ -714,7 +739,7 @@ body[data-theme='glass']::before { /* fine grid backdrop */
 .admin-toggle.on { border-color: #22e6ff; }
 .admin-toggle.on::before { background: #22e6ff; box-shadow: 0 0 6px #22e6ff; }
 .admin-actions { white-space: nowrap; }
-.admin-actions button, .admin-header button, .reset-exp, .theme-btn {
+.admin-actions button, .admin-header button, .admin-back, .admin-refresh, .reset-exp, .theme-btn {
   background: rgba(20, 28, 54, 0.55);
   color: #e8f4ff;
   border: 1px solid #1c2a52;
@@ -723,7 +748,7 @@ body[data-theme='glass']::before { /* fine grid backdrop */
   margin-right: 0.4rem;
   cursor: pointer;
 }
-.admin-actions button:hover, .reset-exp:hover, .theme-btn:hover { border-color: #22e6ff; }
+.admin-actions button:hover, .admin-header button:hover, .admin-back:hover, .admin-refresh:hover, .reset-exp:hover, .theme-btn:hover { border-color: #22e6ff; }
 .theme-btn { padding: 0.6rem 1.1rem; font-size: 0.95rem; }
 .theme-btn.active { border-color: #22e6ff; color: #22e6ff; }
 .admin-theme-note { color: #93a5c7; font-size: 0.85rem; margin: 0.6rem 0 0; }

@@ -51,6 +51,15 @@ const SORT_COLUMNS = {
 // Module-level like the filters: the sort survives every re-render.
 let recordsSort = { key: 'endedAt', dir: 'desc' };
 
+// Admin sub-screens — only the active one renders. Module-level so it
+// survives the wholesale re-renders after each action.
+const ADMIN_SECTIONS = [
+  ['general', 'General'],
+  ['kiosko', 'Kiosko'],
+  ['experiencias', 'Experiencias'],
+];
+let adminSection = 'general';
+
 // Missing values (no routeMinutes, empty endedAt) always sort last.
 function sortRecords(list, { key, dir }) {
   const col = SORT_COLUMNS[key];
@@ -77,7 +86,7 @@ function renderPinGate(app, error = '') {
   app.innerHTML = `
     <div class="kiosk admin">
       <main class="admin-card">
-        <h1>Administración</h1>
+        <h1>Administración A11y Experience Center</h1>
         <form id="pin-form">
           <label for="pin-input">PIN de administrador</label>
           <input type="password" id="pin-input" autocomplete="off" ${error ? 'aria-invalid="true"' : ''} aria-describedby="pin-error" />
@@ -154,103 +163,115 @@ async function renderAdmin(app, notice = '') {
     )
     .join('');
 
+  const sections = {
+    general: `
+      <section class="admin-add">
+        <h2>Añadir registro</h2>
+        <form id="add-form" class="admin-form">
+          <label class="sr-only" for="add-user">Participante</label>
+          <input id="add-user" placeholder="Participante" required />
+          <label class="sr-only" for="add-exp">Experiencia</label>
+          <select id="add-exp">
+            ${EXPERIENCE_IDS.map((id) => `<option value="${esc(id)}">${esc(id)}</option>`).join('')}
+          </select>
+          <label class="sr-only" for="add-result">Resultado (vacío para completado)</label>
+          <select id="add-result">
+            <option value="">—</option>
+            <option value="abandoned">DNF</option>
+          </select>
+          <label class="sr-only" for="add-route">Duración del trayecto en minutos (opcional)</label>
+          <input id="add-route" type="number" min="1" step="1" placeholder="Ruta (min)" />
+          <label class="sr-only" for="add-time">Tiempo en formato minutos dos puntos segundos</label>
+          <input id="add-time" placeholder="MM:SS" required pattern="\\d{1,3}:[0-5]\\d" />
+          <button type="submit" class="btn-primary">Añadir</button>
+        </form>
+      </section>
+
+      <section>
+        <h2>Registros (${shown.length})</h2>
+        <div class="admin-filters">
+          <label>Experiencia
+            <select id="filter-exp">
+              <option value="">Todas</option>
+              ${EXPERIENCE_IDS.map((id) => `<option value="${esc(id)}"${id === recordsFilter ? ' selected' : ''}>${esc(id)}</option>`).join('')}
+            </select>
+          </label>
+          <label>Resultado
+            <select id="filter-result">
+              <option value="">Todos</option>
+              <option value="completed"${resultFilter === 'completed' ? ' selected' : ''}>Éxito</option>
+              <option value="abandoned"${resultFilter === 'abandoned' ? ' selected' : ''}>DNF</option>
+              <option value="desisted"${resultFilter === 'desisted' ? ' selected' : ''}>DES</option>
+            </select>
+          </label>
+          <button id="admin-refresh" class="admin-refresh" type="button">Actualizar</button>
+        </div>
+        <table class="admin-table">
+          <thead><tr>${sortTh('user', 'Participante')}${sortTh('experienceId', 'Experiencia')}${showRoute ? sortTh('routeMinutes', 'Ruta') : ''}${sortTh('elapsedMs', 'Tiempo')}${sortTh('endedAt', 'Fin')}<th scope="col">Acciones</th></tr></thead>
+          <tbody>${rows || `<tr><td colspan="${showRoute ? 6 : 5}">Sin registros</td></tr>`}</tbody>
+        </table>
+      </section>`,
+
+    kiosko: `
+      <section class="admin-theme">
+        <h2>Tema de pantalla</h2>
+        <div class="admin-form" role="group" aria-label="Tema de pantalla">
+          ${KIOSK_THEMES.map((t) => `<button class="theme-btn${t === getKioskTheme() ? ' active' : ''}" data-theme="${t}" type="button" aria-pressed="${t === getKioskTheme()}">${THEME_LABELS[t]}</button>`).join('')}
+        </div>
+        <p class="admin-theme-note">El tema elegido se aplica al volver al ranking y vuelve a Arcade tras cada despliegue.</p>
+      </section>
+
+      <section class="admin-video">
+        <h2>Visualización</h2>
+        <form id="video-form" class="admin-form">
+          <div class="video-modes" role="radiogroup" aria-label="Modo de funcionamiento">
+            ${VIDEO_MODES.map((m) => `<label><input type="radio" name="video-mode" value="${m}"${videoCfg.mode === m ? ' checked' : ''} /> ${VIDEO_MODE_LABELS[m]}</label>`).join('')}
+          </div>
+          <label class="sr-only" for="video-cycles">Vueltas del carrusel por cada reproducción del vídeo</label>
+          <input id="video-cycles" type="number" min="1" step="1" value="${videoCfg.cycles}" aria-label="Vueltas del carrusel por vídeo" />
+          <label class="sr-only" for="video-url">URL del vídeo</label>
+          <input id="video-url" type="url" value="${esc(videoCfg.url)}" placeholder="${DEFAULT_VIDEO_URL}" />
+          <button type="button" id="video-test">Probar vídeo</button>
+        </form>
+        <p class="admin-theme-note" id="video-test-status" role="status">El vídeo se sirve desde el PC del stand con <code>npm run dev:kiosk-video</code> (carpeta <code>media/</code>, puerto 8090).</p>
+      </section>
+
+      <section class="admin-reset">
+        <h2>Resetear</h2>
+        ${experienceIds
+          .map((id) => `<button class="reset-exp" data-exp="${esc(id)}" type="button">Resetear ${esc(id)}</button>`)
+          .join('')}
+        <button id="reset-all" class="danger" type="button">Resetear TODO el ranking</button>
+      </section>`,
+
+    experiencias: `
+      <section class="admin-blind">
+        <h2>Blind Buy</h2>
+        <button id="blind-toggle" class="admin-toggle${blindOverlay ? ' on' : ''}" type="button" role="switch" aria-checked="${blindOverlay}">
+          <span class="admin-toggle-state">Modo no visual: ${blindOverlay ? 'Activado' : 'Desactivado'}</span>
+        </button>
+        <p class="admin-theme-note">Cuando está activado, la experiencia Blind Buy muestra una pantalla completamente negra desde Continuar hasta el mensaje de enhorabuena. Se aplica a los nuevos participantes.</p>
+      </section>`,
+  };
+
   app.innerHTML = `
     <div class="kiosk admin">
       <header class="admin-header">
-        <h1>Administración del ranking</h1>
+        <h1>Administración A11y Experience Center</h1>
         <div>
           <a href="#/" class="admin-back">← Ranking</a>
           <button id="admin-logout" type="button">Cerrar sesión</button>
         </div>
       </header>
+      <nav class="admin-nav" aria-label="Secciones de administración">
+        ${ADMIN_SECTIONS.map(
+          ([key, label]) =>
+            `<button type="button" class="admin-nav-btn${key === adminSection ? ' active' : ''}" data-section="${key}"${key === adminSection ? ' aria-current="page"' : ''}>${label}</button>`
+        ).join('')}
+      </nav>
       <main class="admin-main">
         ${notice ? `<p class="admin-notice" role="status">${esc(notice)}</p>` : ''}
-
-        <section class="admin-add">
-          <h2>Añadir registro</h2>
-          <form id="add-form" class="admin-form">
-            <label class="sr-only" for="add-user">Participante</label>
-            <input id="add-user" placeholder="Participante" required />
-            <label class="sr-only" for="add-exp">Experiencia</label>
-            <select id="add-exp">
-              ${EXPERIENCE_IDS.map((id) => `<option value="${esc(id)}">${esc(id)}</option>`).join('')}
-            </select>
-            <label class="sr-only" for="add-result">Resultado (vacío para completado)</label>
-            <select id="add-result">
-              <option value="">—</option>
-              <option value="abandoned">DNF</option>
-            </select>
-            <label class="sr-only" for="add-route">Duración del trayecto en minutos (opcional)</label>
-            <input id="add-route" type="number" min="1" step="1" placeholder="Ruta (min)" />
-            <label class="sr-only" for="add-time">Tiempo en formato minutos dos puntos segundos</label>
-            <input id="add-time" placeholder="MM:SS" required pattern="\\d{1,3}:[0-5]\\d" />
-            <button type="submit" class="btn-primary">Añadir</button>
-          </form>
-        </section>
-
-        <section>
-          <h2>Registros (${shown.length})</h2>
-          <div class="admin-filters">
-            <label>Experiencia
-              <select id="filter-exp">
-                <option value="">Todas</option>
-                ${EXPERIENCE_IDS.map((id) => `<option value="${esc(id)}"${id === recordsFilter ? ' selected' : ''}>${esc(id)}</option>`).join('')}
-              </select>
-            </label>
-            <label>Resultado
-              <select id="filter-result">
-                <option value="">Todos</option>
-                <option value="completed"${resultFilter === 'completed' ? ' selected' : ''}>Éxito</option>
-                <option value="abandoned"${resultFilter === 'abandoned' ? ' selected' : ''}>DNF</option>
-                <option value="desisted"${resultFilter === 'desisted' ? ' selected' : ''}>DES</option>
-              </select>
-            </label>
-            <button id="admin-refresh" class="admin-refresh" type="button">Actualizar</button>
-          </div>
-          <table class="admin-table">
-            <thead><tr>${sortTh('user', 'Participante')}${sortTh('experienceId', 'Experiencia')}${showRoute ? sortTh('routeMinutes', 'Ruta') : ''}${sortTh('elapsedMs', 'Tiempo')}${sortTh('endedAt', 'Fin')}<th scope="col">Acciones</th></tr></thead>
-            <tbody>${rows || `<tr><td colspan="${showRoute ? 6 : 5}">Sin registros</td></tr>`}</tbody>
-          </table>
-        </section>
-
-        <section class="admin-blind">
-          <h2>Modo ciego (BLIND BUY)</h2>
-          <button id="blind-toggle" class="admin-toggle${blindOverlay ? ' on' : ''}" type="button" role="switch" aria-checked="${blindOverlay}">
-            <span class="admin-toggle-state">${blindOverlay ? 'Activado' : 'Desactivado'}</span>
-          </button>
-          <p class="admin-theme-note">Cuando está activado, la experiencia BLIND BUY muestra una pantalla completamente negra desde Continuar hasta el mensaje de enhorabuena. Se aplica a los nuevos participantes.</p>
-        </section>
-
-        <section class="admin-theme">
-          <h2>Tema de pantalla</h2>
-          <div class="admin-form" role="group" aria-label="Tema de pantalla">
-            ${KIOSK_THEMES.map((t) => `<button class="theme-btn${t === getKioskTheme() ? ' active' : ''}" data-theme="${t}" type="button" aria-pressed="${t === getKioskTheme()}">${THEME_LABELS[t]}</button>`).join('')}
-          </div>
-          <p class="admin-theme-note">El tema elegido se aplica al volver al ranking y vuelve a Arcade tras cada despliegue.</p>
-        </section>
-
-        <section class="admin-video">
-          <h2>Vídeo</h2>
-          <form id="video-form" class="admin-form">
-            <div class="video-modes" role="radiogroup" aria-label="Modo de funcionamiento">
-              ${VIDEO_MODES.map((m) => `<label><input type="radio" name="video-mode" value="${m}"${videoCfg.mode === m ? ' checked' : ''} /> ${VIDEO_MODE_LABELS[m]}</label>`).join('')}
-            </div>
-            <label class="sr-only" for="video-cycles">Vueltas del carrusel por cada reproducción del vídeo</label>
-            <input id="video-cycles" type="number" min="1" step="1" value="${videoCfg.cycles}" aria-label="Vueltas del carrusel por vídeo" />
-            <label class="sr-only" for="video-url">URL del vídeo</label>
-            <input id="video-url" type="url" value="${esc(videoCfg.url)}" placeholder="${DEFAULT_VIDEO_URL}" />
-            <button type="button" id="video-test">Probar vídeo</button>
-          </form>
-          <p class="admin-theme-note" id="video-test-status" role="status">El vídeo se sirve desde el PC del stand con <code>npm run dev:kiosk-video</code> (carpeta <code>media/</code>, puerto 8090).</p>
-        </section>
-
-        <section class="admin-reset">
-          <h2>Resetear</h2>
-          ${experienceIds
-            .map((id) => `<button class="reset-exp" data-exp="${esc(id)}" type="button">Resetear ${esc(id)}</button>`)
-            .join('')}
-          <button id="reset-all" class="danger" type="button">Resetear TODO el ranking</button>
-        </section>
+        ${sections[adminSection] ?? sections.general}
       </main>
     </div>
   `;
@@ -266,27 +287,30 @@ async function renderAdmin(app, notice = '') {
 
 function bindAdmin(app, results) {
   const showRoute = results.some((r) => r.routeMinutes != null);
+  const on = (id, event, handler) =>
+    document.getElementById(id)?.addEventListener(event, handler);
 
-  document.getElementById('admin-refresh').addEventListener('click', () => renderAdmin(app));
+  // Screen navigation — always present.
+  app.querySelectorAll('.admin-nav-btn').forEach((btn) =>
+    btn.addEventListener('click', () => {
+      adminSection = btn.dataset.section;
+      renderAdmin(app);
+    })
+  );
+  on('admin-logout', 'click', () => {
+    clearAdminPin();
+    location.hash = '#/';
+  });
 
-  document.getElementById('filter-exp').addEventListener('change', (e) => {
+  // --- General screen ---
+  on('admin-refresh', 'click', () => renderAdmin(app));
+  on('filter-exp', 'change', (e) => {
     recordsFilter = e.target.value;
     renderAdmin(app);
   });
-  document.getElementById('filter-result').addEventListener('change', (e) => {
+  on('filter-result', 'change', (e) => {
     resultFilter = e.target.value;
     renderAdmin(app);
-  });
-
-  document.getElementById('blind-toggle').addEventListener('click', async (e) => {
-    const next = e.currentTarget.getAttribute('aria-checked') !== 'true';
-    const { status } = await api.adminSetConfig({ blindOverlay: next });
-    renderAdmin(
-      app,
-      status === 200
-        ? `Modo ciego ${next ? 'activado' : 'desactivado'}`
-        : 'Error al guardar el modo ciego'
-    );
   });
 
   // Header sort controls: same column toggles direction, a new column uses
@@ -302,23 +326,20 @@ function bindAdmin(app, results) {
     })
   );
 
-  document.getElementById('admin-logout').addEventListener('click', () => {
-    clearAdminPin();
-    location.hash = '#/';
-  });
-
   const expSelect = document.getElementById('add-exp');
   const addRoute = document.getElementById('add-route');
-  // The route field only applies to the chromatic experience.
-  const syncRouteField = () => {
-    const enabled = expSelect.value === ROUTE_EXPERIENCE;
-    addRoute.disabled = !enabled;
-    if (!enabled) addRoute.value = '';
-  };
-  expSelect.addEventListener('change', syncRouteField);
-  syncRouteField();
+  if (expSelect && addRoute) {
+    // The route field only applies to the chromatic experience.
+    const syncRouteField = () => {
+      const enabled = expSelect.value === ROUTE_EXPERIENCE;
+      addRoute.disabled = !enabled;
+      if (!enabled) addRoute.value = '';
+    };
+    expSelect.addEventListener('change', syncRouteField);
+    syncRouteField();
+  }
 
-  document.getElementById('add-form').addEventListener('submit', async (e) => {
+  on('add-form', 'submit', async (e) => {
     e.preventDefault();
     const user = document.getElementById('add-user').value.trim();
     const experienceId = expSelect.value;
@@ -336,6 +357,18 @@ function bindAdmin(app, results) {
       ...(result ? { result } : {}),
     });
     renderAdmin(app, status === 201 ? 'Registro añadido' : 'Error al añadir');
+  });
+
+  // --- Experiencias screen ---
+  on('blind-toggle', 'click', async (e) => {
+    const next = e.currentTarget.getAttribute('aria-checked') !== 'true';
+    const { status } = await api.adminSetConfig({ blindOverlay: next });
+    renderAdmin(
+      app,
+      status === 200
+        ? `Modo no visual ${next ? 'activado' : 'desactivado'}`
+        : 'Error al guardar el modo no visual'
+    );
   });
 
   app.querySelectorAll('.admin-del').forEach((btn) =>
@@ -407,54 +440,57 @@ function bindAdmin(app, results) {
     })
   );
 
+  // --- Kiosko screen: video form ---
   const cyclesInput = document.getElementById('video-cycles');
   const urlInput = document.getElementById('video-url');
-  const selectedVideoMode = () =>
-    app.querySelector('input[name="video-mode"]:checked')?.value ?? 'ranking';
-  const syncVideoFields = () => {
-    cyclesInput.disabled = selectedVideoMode() !== 'ranking+video';
-  };
-  syncVideoFields();
+  if (cyclesInput && urlInput) {
+    const selectedVideoMode = () =>
+      app.querySelector('input[name="video-mode"]:checked')?.value ?? 'ranking';
+    const syncVideoFields = () => {
+      cyclesInput.disabled = selectedVideoMode() !== 'ranking+video';
+    };
+    syncVideoFields();
 
-  // Saves apply on change, like the theme buttons — no submit button to miss.
-  const testStatus = document.getElementById('video-test-status');
-  const testNote = testStatus.textContent;
-  const saveVideo = () => {
-    setVideoConfig({
-      mode: selectedVideoMode(),
-      cycles: Math.trunc(Number(cyclesInput.value)),
-      url: urlInput.value,
-    });
-    testStatus.textContent = 'Configuración de vídeo guardada.';
-  };
-  document.getElementById('video-form').addEventListener('submit', (e) => e.preventDefault());
-  app.querySelectorAll('input[name="video-mode"]').forEach((r) =>
-    r.addEventListener('change', () => {
-      syncVideoFields();
-      saveVideo();
-    })
-  );
-  cyclesInput.addEventListener('change', saveVideo);
-  urlInput.addEventListener('change', saveVideo);
-  document.getElementById('video-test').addEventListener('click', () => {
-    const src = urlInput.value.trim();
-    if (!src) return;
-    const attempted = showVideoOverlay({
-      src,
-      onClose: (reason) => {
+    // Saves apply on change, like the theme buttons — no submit button to miss.
+    const testStatus = document.getElementById('video-test-status');
+    const testNote = testStatus.textContent;
+    const saveVideo = () => {
+      setVideoConfig({
+        mode: selectedVideoMode(),
+        cycles: Math.trunc(Number(cyclesInput.value)),
+        url: urlInput.value,
+      });
+      testStatus.textContent = 'Configuración de vídeo guardada.';
+    };
+    document.getElementById('video-form').addEventListener('submit', (e) => e.preventDefault());
+    app.querySelectorAll('input[name="video-mode"]').forEach((r) =>
+      r.addEventListener('change', () => {
+        syncVideoFields();
+        saveVideo();
+      })
+    );
+    cyclesInput.addEventListener('change', saveVideo);
+    urlInput.addEventListener('change', saveVideo);
+    document.getElementById('video-test').addEventListener('click', () => {
+      const src = urlInput.value.trim();
+      if (!src) return;
+      const attempted = showVideoOverlay({
+        src,
+        onClose: (reason) => {
+          testStatus.textContent =
+            reason === 'unavailable'
+              ? 'No se pudo cargar el vídeo — revisa la URL y que el servidor local esté corriendo.'
+              : testNote;
+        },
+      });
+      if (!attempted) {
         testStatus.textContent =
-          reason === 'unavailable'
-            ? 'No se pudo cargar el vídeo — revisa la URL y que el servidor local esté corriendo.'
-            : testNote;
-      },
+          'No se pudo cargar el vídeo — revisa la URL y que el servidor local esté corriendo.';
+      }
     });
-    if (!attempted) {
-      testStatus.textContent =
-        'No se pudo cargar el vídeo — revisa la URL y que el servidor local esté corriendo.';
-    }
-  });
+  }
 
-  document.getElementById('reset-all').addEventListener('click', async () => {
+  on('reset-all', 'click', async () => {
     if (!confirm('¿Resetear TODOS los rankings? Esta acción no se puede deshacer.')) return;
     await api.adminReset();
     renderAdmin(app, 'Ranking global reseteado');

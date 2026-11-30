@@ -136,10 +136,19 @@ describe('admin accessibility', () => {
 
   it('theme buttons expose pressed state', async () => {
     await renderAdmin();
+    // Theme config lives on the Kiosko screen.
+    document.querySelector('.admin-nav-btn[data-section="kiosko"]').click();
+    await vi.waitFor(() => {
+      expect(document.querySelectorAll('.theme-btn').length).toBeGreaterThan(0);
+    });
     const btns = document.querySelectorAll('.theme-btn');
-    expect(btns.length).toBeGreaterThan(0);
     btns.forEach((b) => expect(['true', 'false']).toContain(b.getAttribute('aria-pressed')));
     expect(document.querySelector('.theme-btn[aria-pressed="true"]')).not.toBeNull();
+    // Module state persists across the file — back to General.
+    document.querySelector('.admin-nav-btn[data-section="general"]').click();
+    await vi.waitFor(() => {
+      expect(document.querySelector('.admin-table')).not.toBeNull();
+    });
   });
 
   it('moves focus to the screen h1 after rendering', async () => {

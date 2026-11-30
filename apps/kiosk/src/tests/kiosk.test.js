@@ -543,12 +543,53 @@ describe('admin mode', () => {
     );
   });
 
+  it('shows a nav bar defaulting to the General screen', async () => {
+    await openAdmin([]);
+    const btns = [...document.querySelectorAll('.admin-nav-btn')];
+    expect(btns.map((b) => b.dataset.section)).toEqual([
+      'general', 'kiosko', 'experiencias',
+    ]);
+    expect(btns[0].getAttribute('aria-current')).toBe('page');
+    expect(document.querySelector('.admin-table')).not.toBeNull();
+    // Other screens are not rendered at all.
+    expect(document.getElementById('blind-toggle')).toBeNull();
+    expect(document.querySelector('.theme-btn')).toBeNull();
+    expect(document.querySelector('h1').textContent).toContain('A11y Experience Center');
+  });
+
+  async function goSection(key, selector) {
+    document.querySelector(`.admin-nav-btn[data-section="${key}"]`).click();
+    await vi.waitFor(() => {
+      expect(document.querySelector(selector)).not.toBeNull();
+    });
+  }
+
+  it('switches screens: Kiosko shows theme/video/reset, Experiencias shows Blind Buy', async () => {
+    await openAdmin([]);
+    await goSection('kiosko', '.theme-btn');
+    expect(document.querySelector('.admin-table')).toBeNull();
+    expect(document.getElementById('video-form')).not.toBeNull();
+    expect(document.getElementById('reset-all')).not.toBeNull();
+    expect(
+      document.querySelector('.admin-nav-btn[data-section="kiosko"]').getAttribute('aria-current')
+    ).toBe('page');
+
+    await goSection('experiencias', '#blind-toggle');
+    expect(document.querySelector('.admin-blind h2').textContent).toBe('Blind Buy');
+    expect(document.getElementById('blind-toggle').textContent).toContain('Modo no visual');
+
+    // Back to General — the records screen is intact.
+    await goSection('general', '.admin-table');
+    expect(document.getElementById('add-form')).not.toBeNull();
+  });
+
   it('shows the blind-mode toggle with the current state', async () => {
     await openAdmin([]);
+    await goSection('experiencias', '#blind-toggle');
     const toggle = document.getElementById('blind-toggle');
-    expect(toggle).not.toBeNull();
     expect(toggle.getAttribute('aria-checked')).toBe('true');
     expect(toggle.textContent).toContain('Activado');
+    await goSection('general', '.admin-table');
   });
 
   it('posts the flipped flag when the blind-mode toggle is clicked', async () => {
@@ -556,13 +597,20 @@ describe('admin mode', () => {
     await openAdmin([]);
     api.adminResults.mockResolvedValue({ status: 200, data: { results: [] } });
 
+    await goSection('experiencias', '#blind-toggle');
     document.getElementById('blind-toggle').click();
     await vi.waitFor(() => expect(api.adminSetConfig).toHaveBeenCalled());
     expect(api.adminSetConfig.mock.calls.at(-1)[0]).toEqual({ blindOverlay: false });
+    // The action re-rendered but the active screen stays.
+    await vi.waitFor(() =>
+      expect(document.getElementById('blind-toggle')).not.toBeNull()
+    );
+    await goSection('general', '.admin-table');
   });
 
   it('enables the cycles input only in ranking+video mode', async () => {
     await openAdmin([]);
+    await goSection('kiosko', '#video-cycles');
     const cycles = document.getElementById('video-cycles');
     expect(cycles.disabled).toBe(true); // default mode is 'ranking'
     const radio = document.querySelector('input[name="video-mode"][value="ranking+video"]');
