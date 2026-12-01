@@ -16,7 +16,8 @@ export function renderLogin(container) {
     return;
   }
 
-  container.innerHTML = panelShell(`
+  container.innerHTML = panelShell(
+    `
     <main class="panel-screen">
       <h1 class="app-brand">A11y Experience Center</h1>
       <form id="login-form" novalidate>
@@ -28,7 +29,9 @@ export function renderLogin(container) {
         <button type="submit" class="btn-primary">${t('session.continue')}</button>
       </form>
     </main>
-  `);
+  `,
+    true
+  );
 
   document.getElementById('login-form').addEventListener('submit', async (e) => {
     e.preventDefault();

@@ -1239,6 +1239,12 @@ fieldset.variant-selector {
   color: #007a99;
 }
 
+/* Brand wordmark stays black — wins over the teal link rule + hover */
+.panel-shell a.panel-brand,
+.panel-shell a.panel-brand:hover {
+  color: var(--color-text);
+}
+
 .experience-list {
   list-style: none;
   padding: 0;

@@ -56,10 +56,7 @@ describe('Panel branding on session screens', () => {
     expect(logo.tabIndex).toBe(-1);
   });
 
-  it.each([
-    ['experience-select', renderExperienceSelect],
-    ['ranking', renderRanking],
-  ])('%s wordmark links back to the landing home', async (name, render) => {
+  it.each(screens)('%s wordmark links back to the landing home', async (name, render) => {
     await render(document.getElementById('app'));
     const brand = document.querySelector('.panel-brand');
     expect(brand).not.toBeNull();

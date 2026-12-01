@@ -85,7 +85,8 @@ export function renderInstructions(container) {
     </aside>`
       : '';
 
-  container.innerHTML = panelShell(`
+  container.innerHTML = panelShell(
+    `
     <main class="panel-screen instructions-screen">
       <div class="instructions-layout">
         <div class="instructions-content">
@@ -110,7 +111,9 @@ export function renderInstructions(container) {
         ${keysCard}
       </div>
     </main>
-  `);
+  `,
+    true
+  );
 
   const copyRow = (experience.missionCard || []).find((r) => r.copyable);
   const copyBtn = document.getElementById('copy-card');
