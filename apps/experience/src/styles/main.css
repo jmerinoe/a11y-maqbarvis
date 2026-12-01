@@ -581,6 +581,7 @@ fieldset.variant-selector {
   line-height: 1.55;
   color: var(--color-text);
   text-align: left;
+  font-size: 0.9rem;
 }
 
 .feedback-cta {
@@ -1737,6 +1738,8 @@ fieldset.variant-selector {
 }
 
 .landing-card {
+  display: flex;
+  flex-direction: column;
   background: var(--color-bg);
   border-radius: var(--radius);
   box-shadow: var(--shadow-sm);
@@ -1792,6 +1795,18 @@ fieldset.variant-selector {
   font-size: 0.95rem;
   line-height: 1.5;
   color: var(--color-muted);
+}
+
+.landing-card-icon {
+  margin-top: auto;
+  padding-top: 1rem;
+  text-align: right;
+  color: var(--color-text);
+}
+
+.landing-card-icon svg {
+  width: 4.5rem;
+  height: auto;
 }
 
 .landing-cta {
