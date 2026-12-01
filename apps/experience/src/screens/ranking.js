@@ -47,6 +47,10 @@ export async function renderRanking(container) {
     })
     .join('');
 
+  const subject = t('feedback.subject') +
+    (experience ? ` — ${experience.name[language] || experience.name.es}` : '');
+  const feedbackHref = `mailto:belen.gomez@panel.es?subject=${encodeURIComponent(subject)}`;
+
   container.innerHTML = panelShell(
     `
     <main class="panel-screen ranking-screen">
@@ -72,6 +76,11 @@ export async function renderRanking(container) {
       <div class="ranking-actions">
         ${session && experience ? `<button id="ranking-retry" class="btn-secondary">${t('ranking.retry')}</button>` : ''}
         <button id="ranking-new-participant" class="btn-primary">${t('ranking.newParticipant')}</button>
+      </div>
+      <div class="feedback-block">
+        <p>${t('feedback.p1')}</p>
+        <p>${t('feedback.p2')}</p>
+        <a class="feedback-cta btn-secondary" href="${feedbackHref}">${t('feedback.cta')}</a>
       </div>
     </main>
   `,

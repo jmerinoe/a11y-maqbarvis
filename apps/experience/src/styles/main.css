@@ -564,7 +564,28 @@ fieldset.variant-selector {
   display: flex;
   gap: 1rem;
   flex-wrap: wrap;
+  justify-content: center;
   margin-top: 1.5rem;
+}
+
+.feedback-block {
+  background: var(--color-bg);
+  border-radius: var(--radius);
+  padding: 1.25rem 1.5rem;
+  margin-top: 1.75rem;
+  text-align: center;
+}
+
+.feedback-block p {
+  margin: 0 0 0.5rem;
+  line-height: 1.55;
+  color: var(--color-text);
+  text-align: left;
+}
+
+.feedback-cta {
+  display: inline-block;
+  margin-top: 0.5rem;
 }
 
 .ranking-note {

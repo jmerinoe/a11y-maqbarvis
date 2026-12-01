@@ -61,6 +61,15 @@ describe('Retry mission (sighted re-run)', () => {
     expect(note).not.toBeNull();
     expect(note.textContent).toContain('«Repetir misión sin barreras»');
 
+    const feedback = document.querySelector('.feedback-block');
+    expect(feedback).not.toBeNull();
+    expect(feedback.textContent).toContain('Nos encantaría conocer');
+    const mail = feedback.querySelector('.feedback-cta');
+    expect(mail.getAttribute('href')).toContain('mailto:belen.gomez@panel.es');
+    expect(decodeURIComponent(mail.getAttribute('href'))).toContain(
+      'Feedback A11y Experience Center — Experiencia con lectores de pantalla'
+    );
+
     const before = Date.now();
     retry.click();
 

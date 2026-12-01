@@ -254,6 +254,12 @@ export const en = {
   'landing.cta': 'Start your experience!',
   'landing.tagline': 'More accessibility. More possibilities.',
 
+  // Feedback
+  'feedback.p1': 'We would love to know what you thought of this experience: did it surprise you? did it frustrate you? did it make you see things differently? is there anything you would improve?',
+  'feedback.p2': 'Tell us! We are interested in the good, the improvable, and even what did not convince you. It all counts.',
+  'feedback.cta': 'Send your feedback',
+  'feedback.subject': 'Feedback A11y Experience Center',
+
   // Panel branding
   'panel.logoAlt': 'Panel',
 };

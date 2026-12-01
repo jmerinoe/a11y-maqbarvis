@@ -255,6 +255,12 @@ export const es = {
   'landing.cta': '¡Comienza tu experiencia!',
   'landing.tagline': 'Más accesibilidad. Más posibilidades.',
 
+  // Feedback
+  'feedback.p1': 'Nos encantaría conocer qué te ha parecido esta experiencia: ¿te ha sorprendido? ¿te ha frustrado? ¿te ha hecho ver las cosas de otra manera? ¿hay algo que mejorarías?',
+  'feedback.p2': '¡Cuéntanoslo! Nos interesa lo bueno, lo mejorable y hasta lo que no te ha convencido. Todo suma.',
+  'feedback.cta': 'Enviar tu feedback',
+  'feedback.subject': 'Feedback A11y Experience Center',
+
   // Panel branding
   'panel.logoAlt': 'Panel',
 };
