@@ -239,6 +239,22 @@ export const es = {
   'session.pageTitle.hospitalInfo': 'A11y Experience Center - Experiencia cognitiva - Información',
   'comprehension.congratsMessage': 'Has completado correctamente la experiencia y conseguido tu cita!!',
 
+  // Landing
+  'landing.headlineA': 'HAY RETOS QUE NO DEBERÍAN',
+  'landing.headlineB': 'EXISTIR.',
+  'landing.sub': 'Descubre qué ocurre cuando un producto digital se convierte en una barrera.',
+  'landing.p1': 'Lo que para ti puede parecer sencillo, para otras personas puede convertirse en una barrera.',
+  'landing.p2': 'En nuestro A11y Experience Center podrás vivir, en primera persona, diferentes retos y descubrir cómo las decisiones de diseño, desarrollo y calidad pueden facilitar o dificultar el acceso a un producto digital.',
+  'landing.challenge': 'RETO',
+  'landing.card1.tag': 'Compra a oscuras',
+  'landing.card1.desc': 'Completa una compra usando solo el lector de pantalla.',
+  'landing.card2.tag': 'Ruta en Gris',
+  'landing.card2.desc': 'Encuentra la ruta correcta sin poder utilizar el color como referencia.',
+  'landing.card3.tag': '¿Entiendes esta web?',
+  'landing.card3.desc': 'Completa el reto en una web que parece escrita para que nadie la entienda.',
+  'landing.cta': '¡Comienza tu experiencia!',
+  'landing.tagline': 'Más accesibilidad. Más posibilidades.',
+
   // Panel branding
   'panel.logoAlt': 'Panel',
 };

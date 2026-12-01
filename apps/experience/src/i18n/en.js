@@ -238,6 +238,22 @@ export const en = {
   'session.pageTitle.hospitalInfo': 'A11y Experience Center - Cognitive Experience - Information',
   'comprehension.congratsMessage': 'You have successfully completed the experience and got your appointment!!',
 
+  // Landing
+  'landing.headlineA': 'THERE ARE CHALLENGES THAT',
+  'landing.headlineB': "SHOULDN'T EXIST.",
+  'landing.sub': 'Discover what happens when a digital product becomes a barrier.',
+  'landing.p1': 'What may seem simple to you can become a barrier for other people.',
+  'landing.p2': 'At our A11y Experience Center you can live different challenges first-hand and discover how design, development and quality decisions can ease or hinder access to a digital product.',
+  'landing.challenge': 'CHALLENGE',
+  'landing.card1.tag': 'Shopping in the dark',
+  'landing.card1.desc': 'Complete a purchase using only a screen reader.',
+  'landing.card2.tag': 'Grey route',
+  'landing.card2.desc': 'Find the right route without being able to use colour as a reference.',
+  'landing.card3.tag': 'Do you get this website?',
+  'landing.card3.desc': 'Complete the challenge on a website that seems written so that nobody understands it.',
+  'landing.cta': 'Start your experience!',
+  'landing.tagline': 'More accessibility. More possibilities.',
+
   // Panel branding
   'panel.logoAlt': 'Panel',
 };

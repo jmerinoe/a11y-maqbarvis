@@ -7,6 +7,7 @@ import { getExperienceById } from './data/experiences.js';
 import { mountExperienceTimer, mountReplayHud, stopExperienceTimer } from './components/experience-timer.js';
 
 const routes = [
+  { pattern: /^#\/landing$/, name: 'landing' },
   { pattern: /^#\/login$/, name: 'login' },
   { pattern: /^#\/experiences$/, name: 'experience-select' },
   { pattern: /^#\/instructions$/, name: 'instructions' },
@@ -55,7 +56,7 @@ function sessionComplete(session) {
 function entryRoute() {
   const session = getSession();
   if (sessionComplete(session)) return sessionHome();
-  return session?.experienceId ? '#/login' : '#/experiences';
+  return session?.experienceId ? '#/login' : '#/landing';
 }
 
 export function getCurrentRoute() {
@@ -67,6 +68,7 @@ export function getCurrentRoute() {
     }
   }
   const entry = entryRoute();
+  if (entry === '#/landing') return { name: 'landing', param: null };
   if (entry === '#/experiences') return { name: 'experience-select', param: null };
   if (entry === '#/login') return { name: 'login', param: null };
   const homeNames = { '#/metro': 'metro', '#/hospital': 'hospital' };

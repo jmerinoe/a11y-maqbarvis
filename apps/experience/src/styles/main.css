@@ -1585,3 +1585,235 @@ fieldset.variant-selector {
 .skip-link:focus-visible {
   top: 1rem;
 }
+
+/* Landing — A11y Experience Center poster-style entry page */
+:root {
+  --color-lime: #d5f741;
+}
+
+.landing {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  background: var(--color-bg);
+}
+
+.landing-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding: 1.25rem 2.5rem 0;
+}
+
+.landing-wordmark {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  margin: 0;
+  color: var(--color-text);
+  line-height: 1;
+}
+
+.landing-wordmark strong {
+  font-size: 1.9rem;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+}
+
+.landing-wordmark-sub {
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  line-height: 1.05;
+  border-left: 2px solid var(--color-text);
+  padding-left: 0.5rem;
+}
+
+.landing-main {
+  flex: 1;
+  width: min(68rem, 100%);
+  margin: 0 auto;
+  padding: 2rem 2.5rem 3rem;
+}
+
+.landing-title {
+  font-size: clamp(1.7rem, 3.8vw, 3.1rem);
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: -0.015em;
+  line-height: 1.02;
+  margin: 0 0 0.75rem;
+  color: var(--color-text);
+}
+
+.landing-hl {
+  background: var(--color-lime);
+  padding: 0 0.12em;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+.landing-sub {
+  font-style: italic;
+  font-size: 1.15rem;
+  color: var(--color-text);
+  margin: 0 0 1.75rem;
+}
+
+.landing-intro {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2rem;
+  background: var(--color-surface);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+  padding: 1.5rem 2rem;
+  margin-bottom: 1.75rem;
+}
+
+.landing-intro p {
+  margin: 0;
+  color: var(--color-text);
+  line-height: 1.55;
+}
+
+.landing-intro p + p {
+  border-left: 1px solid var(--color-border);
+  padding-left: 2rem;
+  margin-left: -2rem;
+}
+
+.landing-cards {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.25rem;
+  padding: 0;
+  margin: 0 0 2rem;
+}
+
+.landing-card {
+  background: var(--color-surface);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+  padding: 1.25rem 1.5rem 1.5rem;
+}
+
+.landing-card-head {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.landing-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.9rem;
+  height: 1.9rem;
+  border-radius: 50%;
+  background: var(--color-text);
+  color: var(--color-bg);
+  font-weight: 800;
+  font-size: 1rem;
+}
+
+.landing-challenge {
+  margin: 0;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+
+.landing-card-title {
+  margin: 0 0 0.15rem;
+  font-size: 1.25rem;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  color: var(--color-text);
+}
+
+.landing-card-tag {
+  margin: 0 0 0.5rem;
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+.landing-card-desc {
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  color: var(--color-muted);
+}
+
+.landing-cta {
+  display: inline-block;
+  background: var(--color-primary);
+  color: #fff;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  text-decoration: none;
+  padding: 1rem 2rem;
+  border-radius: 999px;
+  transition: var(--transition);
+}
+
+.landing-cta:hover {
+  background: var(--color-primary-hover);
+}
+
+.landing-cta:focus-visible {
+  outline: 3px solid var(--color-lime);
+  outline-offset: 3px;
+}
+
+.landing-footer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+  background: var(--color-text);
+  padding: 1.25rem 2.5rem;
+}
+
+.landing-logo {
+  display: block;
+  width: 9rem;
+  height: auto;
+  border-radius: 6px;
+}
+
+.landing-tagline {
+  margin: 0;
+  color: #fff;
+  font-style: italic;
+  font-size: 1.05rem;
+}
+
+@media (max-width: 720px) {
+  .landing-intro,
+  .landing-cards {
+    grid-template-columns: 1fr;
+  }
+
+  .landing-intro p + p {
+    border-left: none;
+    border-top: 1px solid var(--color-border);
+    padding: 1rem 0 0;
+    margin: 0;
+  }
+
+  .landing-header,
+  .landing-main,
+  .landing-footer {
+    padding-left: 1.25rem;
+    padding-right: 1.25rem;
+  }
+}

@@ -11,6 +11,7 @@ import { renderMetroDesign } from '../experiences/chromatic/screens/metro-design
 import { renderHospital } from '../experiences/comprehension/screens/hospital.js';
 import { renderBooking } from '../experiences/comprehension/screens/booking.js';
 import { renderHospitalInfo } from '../experiences/comprehension/screens/hospital-info.js';
+import { renderLanding } from './landing.js';
 import { renderLogin } from './login.js';
 import { renderExperienceSelect } from './experience-select.js';
 import { renderInstructions } from './instructions.js';
@@ -21,6 +22,7 @@ import { t } from '../i18n/index.js';
 import { getProductById } from '../experiences/screen-reader/data/products.js';
 
 const screenRenderers = {
+  landing: renderLanding,
   login: renderLogin,
   'experience-select': renderExperienceSelect,
   instructions: renderInstructions,
