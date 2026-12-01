@@ -47,7 +47,8 @@ export async function renderRanking(container) {
     })
     .join('');
 
-  container.innerHTML = panelShell(`
+  container.innerHTML = panelShell(
+    `
     <main class="panel-screen ranking-screen">
       <h1>${t('ranking.title')}</h1>
       ${experience ? `<p class="instructions-text">${experience.name[language] || experience.name.es}</p>` : ''}
@@ -73,7 +74,9 @@ export async function renderRanking(container) {
         <button id="ranking-new-participant" class="btn-primary">${t('ranking.newParticipant')}</button>
       </div>
     </main>
-  `);
+  `,
+    true
+  );
 
   // Barrier-free replay: no timer is shown — startedAt is still refreshed
   // so the completion dialog can diff against the recorded baseline; the

@@ -34,7 +34,7 @@ describe('Panel branding on session screens', () => {
     const shell = document.querySelector('.panel-shell');
     expect(shell).not.toBeNull();
 
-    const logo = shell.querySelector('.panel-logo');
+    const logo = shell.querySelector('.panel-logo, .panel-header .landing-logo');
     expect(logo).not.toBeNull();
     expect(logo.getAttribute('src')).toBe('/images/panel-logo.jpg');
     expect(logo.getAttribute('alt')).toBe('Panel');
@@ -52,7 +52,7 @@ describe('Panel branding on session screens', () => {
 
   it.each(screens)('%s logo is not focusable and stays out of tab order', async (name, render) => {
     await render(document.getElementById('app'));
-    const logo = document.querySelector('.panel-logo');
+    const logo = document.querySelector('.panel-logo, .panel-header .landing-logo');
     expect(logo.tabIndex).toBe(-1);
   });
 

@@ -931,6 +931,7 @@ fieldset.variant-selector {
   overflow: hidden;
 }
 
+
 /* Light-blue ring motif — decorative, invisible to AT */
 .panel-shell::before {
   content: '';
@@ -962,6 +963,15 @@ fieldset.variant-selector {
   right: 1.5rem;
   width: 9rem;
   z-index: 2;
+}
+
+/* Floating A11y wordmark — mirror of .panel-logo, no frame */
+.panel-brand {
+  position: absolute;
+  top: 1.25rem;
+  left: 1.5rem;
+  z-index: 2;
+  margin: 0;
 }
 
 .panel-screen {
@@ -1235,10 +1245,10 @@ fieldset.variant-selector {
 
 .experience-list li {
   border: 1px solid var(--color-border);
-  border-left: 4px solid #007a99;
+  border-left: 4px solid var(--color-text);
   border-radius: var(--radius-sm);
   margin-bottom: 0.75rem;
-  background: var(--color-surface);
+  background: var(--color-bg);
   transition: transform var(--transition), box-shadow var(--transition);
 }
 
@@ -1595,10 +1605,14 @@ fieldset.variant-selector {
   display: flex;
   flex-direction: column;
   min-height: 100vh;
-  background: var(--color-bg);
+  background: var(--color-surface);
 }
 
 .landing-header {
+  position: static;
+  background: transparent;
+  border-bottom: none;
+  box-shadow: none;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -1665,7 +1679,7 @@ fieldset.variant-selector {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 2rem;
-  background: var(--color-surface);
+  background: var(--color-bg);
   border-radius: var(--radius);
   box-shadow: var(--shadow-sm);
   padding: 1.5rem 2rem;
@@ -1694,7 +1708,7 @@ fieldset.variant-selector {
 }
 
 .landing-card {
-  background: var(--color-surface);
+  background: var(--color-bg);
   border-radius: var(--radius);
   box-shadow: var(--shadow-sm);
   padding: 1.25rem 1.5rem 1.5rem;

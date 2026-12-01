@@ -25,12 +25,15 @@ export function renderExperienceSelect(container) {
     })
     .join('');
 
-  container.innerHTML = panelShell(`
+  container.innerHTML = panelShell(
+    `
     <main class="panel-screen">
       <h1>${t('experience.selectTitle')}</h1>
       <ul class="experience-list">${items}</ul>
     </main>
-  `);
+  `,
+    true
+  );
 
   const start = (experienceId) => {
     // The pick travels alone: login completes the session with the user.
