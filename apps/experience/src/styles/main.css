@@ -972,6 +972,8 @@ fieldset.variant-selector {
   left: 1.5rem;
   z-index: 2;
   margin: 0;
+  color: var(--color-text);
+  text-decoration: none;
 }
 
 .panel-screen {
