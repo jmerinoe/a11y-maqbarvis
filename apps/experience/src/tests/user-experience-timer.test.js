@@ -267,7 +267,9 @@ describe('User experience timer flow', () => {
 
     // The confirmation screen is visible immediately; the dialog is delayed.
     expect(document.querySelector('.congrats-dialog')).toBeNull();
-    vi.advanceTimersByTime(4000);
+    vi.advanceTimersByTime(2999);
+    expect(document.querySelector('.congrats-dialog')).toBeNull();
+    vi.advanceTimersByTime(1);
 
     const dialog = document.querySelector('.congrats-dialog');
     expect(dialog.getAttribute('role')).toBe('dialog');
@@ -290,9 +292,9 @@ describe('User experience timer flow', () => {
       JSON.stringify({ orderNumber: 'FARO-1', total: 19.99, items: [] })
     );
     renderConfirmation(document.getElementById('app'));
-    // Simulate navigating away before the 5 s delay elapses
+    // Simulate navigating away before the 3 s delay elapses
     document.getElementById('app').innerHTML = '';
-    vi.advanceTimersByTime(4000);
+    vi.advanceTimersByTime(3000);
     expect(document.querySelector('.congrats-dialog')).toBeNull();
     vi.useRealTimers();
   });
@@ -306,11 +308,11 @@ describe('User experience timer flow', () => {
       JSON.stringify({ orderNumber: 'FARO-1', total: 19.99, items: [] })
     );
     renderConfirmation(document.getElementById('app'));
-    // Simulate another dialog opening during the 5 s delay
+    // Simulate another dialog opening during the 3 s delay
     const other = document.createElement('div');
     other.setAttribute('role', 'dialog');
     document.body.appendChild(other);
-    vi.advanceTimersByTime(4000);
+    vi.advanceTimersByTime(3000);
     // Only the manually-added dialog exists — congrats did not stack
     expect(document.querySelectorAll('.congrats-dialog').length).toBe(0);
     other.remove();

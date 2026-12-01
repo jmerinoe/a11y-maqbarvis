@@ -48,7 +48,7 @@ export function renderConfirmation(container) {
   bindModerator();
 
   // Workshop session: the required purchase just completed — show the
-  // confirmation screen for ~5 s, then congratulate accessibly and
+  // confirmation screen for ~3 s, then congratulate accessibly and
   // continue to the ranking.
   const pendingMs = sessionStorage.getItem('faro-pending-congrats');
   if (pendingMs !== null) {
@@ -61,7 +61,7 @@ export function renderConfirmation(container) {
       if (!document.querySelector('.confirmation')) return;
       if (document.querySelector('[role="dialog"]')) return;
       showCongratsDialog(Number(pendingMs), pendingBaseline === null ? null : Number(pendingBaseline));
-    }, 4000);
+    }, 3000);
     return;
   }
 
